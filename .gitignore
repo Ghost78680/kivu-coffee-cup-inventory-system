@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+*.py[cod]
+~$*.xlsx
+KIVU_COFFEE_CUP_Inventory_System_RUN.xlsx
