@@ -789,25 +789,25 @@
         // 1. SOURCE DATABASE (Authentic items from KIVU MART Stock In Out Balance Tracker + Full 79-SKU Representation)
         const baseProducts = [
             { id: "SKU-001", name: "Aluminium foil (Box)", unit: "pc", cost: 7200, price: 9500, open: 3, min: 4, reorder: 3, max: 15, dept: "Kitchen Town" },
-            { id: "SKU-002", name: "Angel Yeast (500g)", unit: "pc", cost: 2900, price: 3750, open: 21, min: 10, reorder: 8, max: 40, dept: "Bakery Production" },
+            { id: "SKU-002", name: "Angel (500g)", unit: "pc", cost: 2900, price: 3750, open: 21, min: 10, reorder: 8, max: 40, dept: "Bakery Production" },
             { id: "SKU-003", name: "Azam bread flour", unit: "kg", cost: 980, price: 1200, open: 300, min: 100, reorder: 80, max: 500, dept: "Bakery Production" },
             { id: "SKU-004", name: "Azam brown flour", unit: "kg", cost: 1300, price: 1600, open: 110, min: 50, reorder: 40, max: 250, dept: "Bakery Production" },
             { id: "SKU-005", name: "Azam cake flour", unit: "kg", cost: 1100, price: 1340, open: 205, min: 80, reorder: 60, max: 350, dept: "Bakery Production" },
             { id: "SKU-006", name: "Beef Masala", unit: "bottle", cost: 1550, price: 2000, open: 5, min: 6, reorder: 4, max: 20, dept: "Kitchen Town" },
             { id: "SKU-007", name: "Black Pepper (Ground)", unit: "bottle", cost: 1550, price: 2000, open: 9, min: 5, reorder: 4, max: 20, dept: "Kitchen Musee" },
             { id: "SKU-008", name: "Blue Band Prestige", unit: "carton", cost: 28500, price: 35000, open: 10, min: 4, reorder: 3, max: 20, dept: "Bakery Production" },
-            { id: "SKU-009", name: "BOWL (Takeaway)", unit: "pc", cost: 1100, price: 1500, open: 0, min: 20, reorder: 15, max: 100, dept: "Resto Town" },
-            { id: "SKU-010", name: "Arabica Coffee Beans (Roasted)", unit: "kg", cost: 8500, price: 12000, open: 54, min: 20, reorder: 15, max: 100, dept: "Coffee Town" },
-            { id: "SKU-011", name: "Fresh Whole Milk (Inyange)", unit: "L", cost: 1150, price: 1800, open: 42, min: 25, reorder: 20, max: 90, dept: "Coffee Musee" },
-            { id: "SKU-012", name: "White Granulated Sugar", unit: "kg", cost: 1350, price: 1700, open: 180, min: 60, reorder: 50, max: 300, dept: "Bakery Shop" },
+            { id: "SKU-009", name: "BOWL ", unit: "pc", cost: 1100, price: 1500, open: 0, min: 20, reorder: 15, max: 100, dept: "Resto Town" },
+            { id: "SKU-010", name: "Coffee Beans (Roasted)", unit: "kg", cost: 8500, price: 12000, open: 54, min: 20, reorder: 15, max: 100, dept: "Coffee Town" },
+            { id: "SKU-011", name: "Fresh Milk (Inyange)", unit: "L", cost: 1150, price: 1800, open: 42, min: 25, reorder: 20, max: 90, dept: "Coffee Musee" },
+            { id: "SKU-012", name: "White  Sugar", unit: "kg", cost: 1350, price: 1700, open: 180, min: 60, reorder: 50, max: 300, dept: "Bakery Shop" },
             { id: "SKU-013", name: "Salted Butter Block (5kg)", unit: "block", cost: 24000, price: 31000, open: 6, min: 5, reorder: 4, max: 18, dept: "Bakery Production" },
             { id: "SKU-014", name: "Cooking Oil (20L Jerrycan)", unit: "can", cost: 34000, price: 42000, open: 8, min: 4, reorder: 3, max: 16, dept: "Kitchen Town" },
-            { id: "SKU-015", name: "Farm Fresh Eggs (Tray of 30)", unit: "tray", cost: 4200, price: 5500, open: 28, min: 15, reorder: 12, max: 60, dept: "Bakery Production" },
-            { id: "SKU-016", name: "Takeaway Coffee Cups (12oz)", unit: "pack", cost: 4800, price: 6500, open: 14, min: 15, reorder: 10, max: 50, dept: "Coffee Town" },
-            { id: "SKU-017", name: "Cheddar Cheese Block", unit: "kg", cost: 9200, price: 12500, open: 12, min: 6, reorder: 5, max: 25, dept: "Resto Musee" },
-            { id: "SKU-018", name: "Dark Chocolate Couverture", unit: "kg", cost: 11500, price: 15000, open: 9, min: 5, reorder: 4, max: 22, dept: "Bakery Production" },
+            { id: "SKU-015", name: "Eggs (Tray of 30)", unit: "tray", cost: 4200, price: 5500, open: 28, min: 15, reorder: 12, max: 60, dept: "Bakery Production" },
+            { id: "SKU-016", name: "Takeaway Coffee Cups", unit: "pack", cost: 4800, price: 6500, open: 14, min: 15, reorder: 10, max: 50, dept: "Coffee Town" },
+            { id: "SKU-017", name: "Cheese ", unit: "kg", cost: 5000, price: 6500, open: 12, min: 6, reorder: 5, max: 25, dept: "Resto Musee" },
+            { id: "SKU-018", name: "COCOA", unit: "kg", cost: 28000, price: 28000, open: 9, min: 5, reorder: 4, max: 22, dept: "Bakery Production" },
             { id: "SKU-019", name: "Cling Film Catering Roll", unit: "roll", cost: 6800, price: 9000, open: 2, min: 4, reorder: 3, max: 12, dept: "Kitchen Musee" },
-            { id: "SKU-020", name: "Whipped Cream (1L UHT)", unit: "L", cost: 4600, price: 6200, open: 19, min: 8, reorder: 6, max: 35, dept: "Coffee Musee" }
+        
         ];
 
         // Generate remaining 59 items from Kivu Mart catalog so all 79 products exist in the master table
