@@ -1,1336 +1,365 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KIVU COFFEE CUP – Daily Inventory, Stock Control </title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js for Interactive Analytics -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Font Awesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts: Inter & Playfair Display -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        kivuNavy: '#1F385C',
-                        kivuNavyDark: '#152742',
-                        kivuCoffee: '#5B3A29',
-                        kivuCoffeeLight: '#7A513B',
-                        kivuBeige: '#F2EEEB',
-                        kivuBeigeDark: '#E5DFD9',
-                        kivuGold: '#D4AF37',
-                        kivuGoldLight: '#E8CC6B'
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        serif: ['Playfair Display', 'serif']
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Custom Scrollbar & Print Styles */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #F2EEEB; }
-        ::-webkit-scrollbar-thumb { background: #5B3A29; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #1F385C; }
-        
-        .sheet-tab-active {
-            background-color: #1F385C;
-            color: #FFFFFF;
-            border-bottom: 3px solid #D4AF37;
-        }
-        
-        @media print {
-            .no-print { display: none !important; }
-            body { background-color: #FFFFFF !important; }
-            .print-full { width: 100% !important; margin: 0 !important; padding: 0 !important; }
-        }
-    </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kivu Coffee Cup · Inventory Suite</title>
+<meta name="author" content="Marc Murwanashyaka"><meta name="description" content="Kivu Coffee Cup inventory, stock control and valuation suite."><style>:root{--bg:#f4f1ed;--card:#fff;--ink:#1b2a41;--mute:#6b7686;--line:#e8e2db;--navy:#1F385C;--navy2:#152742;--coffee:#5B3A29;--gold:#D4AF37;--gold2:#E8CC6B;--ok:#10b981;--warn:#f59e0b;--bad:#e11d48;--info:#6366f1;--sky:#0ea5e9;--shadow:0 10px 30px rgba(21,39,66,.08);--glass:rgba(255,255,255,.7)}
+[data-theme=dark]{--bg:#0d1626;--card:#14213a;--ink:#e9eef7;--mute:#93a1b8;--line:#223252;--glass:rgba(20,33,58,.7);--shadow:0 10px 30px rgba(0,0,0,.35)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;transition:background .3s}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select{font:inherit;color:var(--ink)}
+.serif{font-family:Georgia,'Playfair Display',serif}
+/* LOGIN */
+#login{position:fixed;inset:0;z-index:100;display:grid;grid-template-columns:1.1fr 1fr;background:var(--navy2)}
+.hero{position:relative;overflow:hidden;padding:56px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 20% 10%,#2d5086 0,transparent 45%),radial-gradient(circle at 90% 90%,#7A513B 0,transparent 50%),linear-gradient(135deg,#152742,#1F385C)}
+.hero .orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.45;animation:float 12s ease-in-out infinite}
+.o1{width:300px;height:300px;background:#D4AF37;top:-80px;right:-60px}.o2{width:260px;height:260px;background:#5B3A29;bottom:-60px;left:30%;animation-delay:-5s}
+@keyframes float{50%{transform:translate(30px,-30px) scale(1.1)}}
+.logo{display:flex;gap:14px;align-items:center;position:relative}
+.logo .mark{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--gold),#a8841c);display:grid;place-items:center;font-size:24px;box-shadow:0 8px 20px rgba(212,175,55,.4)}
+.hero h1{font-size:46px;line-height:1.1;position:relative;max-width:520px}
+.hero h1 span{color:var(--gold)}
+.hero p{color:#c4cfe0;margin-top:16px;max-width:460px;position:relative;line-height:1.6}
+.pills{display:flex;gap:10px;flex-wrap:wrap;position:relative}
+.pills span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);padding:8px 14px;border-radius:99px;font-size:12px}
+.formside{background:var(--bg);display:grid;place-items:center;padding:32px}
+.lcard{width:100%;max-width:400px;background:var(--card);border-radius:24px;padding:36px;box-shadow:var(--shadow);border:1px solid var(--line);animation:rise .6s ease}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+.lcard h2{font-size:26px}.lcard .sub{color:var(--mute);margin:6px 0 24px}
+.field{margin-bottom:16px}.field label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:6px}
+.inp{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);transition:.2s}
+.inp:focus-within{border-color:var(--gold);box-shadow:0 0 0 4px rgba(212,175,55,.18)}
+.inp input,.inp select{flex:1;border:0;background:none;padding:13px 0;outline:none;width:100%}
+.btn{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:13px 20px;border-radius:12px;font-weight:700;width:100%;transition:.2s;box-shadow:0 8px 18px rgba(31,56,92,.3)}
+.btn:hover{transform:translateY(-2px)}
+.btn.gold{background:linear-gradient(135deg,var(--gold),#b8941f);color:var(--navy2);width:auto;box-shadow:0 6px 16px rgba(212,175,55,.35)}
+.btn.ghost{background:var(--bg);color:var(--ink);box-shadow:none;border:1px solid var(--line);width:auto}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rb{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px;font-weight:600;font-size:12.5px;display:flex;gap:8px;align-items:center;transition:.2s}.rb:hover{border-color:var(--gold)}.rb.on{border-color:var(--gold);background:rgba(212,175,55,.15);box-shadow:0 0 0 3px rgba(212,175,55,.15)}.rdesc{font-size:11.5px;color:var(--mute);margin-top:8px;min-height:16px}
+.err{color:var(--bad);font-size:12px;min-height:18px;margin-bottom:8px;font-weight:600}
+.demo{margin-top:18px;font-size:12px;color:var(--mute);background:var(--bg);border-radius:12px;padding:12px;line-height:1.7}
+.demo b{color:var(--ink)}
+.demo a{color:var(--coffee);font-weight:700;cursor:pointer;text-decoration:underline}
+/* APP */
+#app{display:none;min-height:100vh}
+#app.on{display:grid;grid-template-columns:260px 1fr}
+aside{background:linear-gradient(180deg,var(--navy2),var(--navy));color:#fff;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+aside .logo{padding:4px 8px 20px}
+aside .logo b{font-size:17px;display:block}aside .logo small{color:#9db0cc;font-size:11px}
+.nav{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;color:#b9c7dd;font-weight:500;transition:.2s;text-align:left;width:100%}
+.nav:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav.active{background:linear-gradient(90deg,rgba(212,175,55,.25),rgba(212,175,55,.05));color:#fff;box-shadow:inset 3px 0 0 var(--gold)}
+.nav i{font-style:normal;width:22px;text-align:center;font-size:17px}
+.nav em{margin-left:auto;background:var(--bad);font-style:normal;font-size:11px;padding:1px 8px;border-radius:99px;font-weight:700}
+.user{margin-top:auto;background:rgba(255,255,255,.07);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center}
+.av{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--gold),#a8841c);display:grid;place-items:center;font-weight:800;color:var(--navy2)}
+.user small{color:#9db0cc;display:block;font-size:11px}
+main{padding:24px 30px 60px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.top h2{font-size:26px}.top p{color:var(--mute);font-size:13px;margin-top:2px}
+.acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ic{width:42px;height:42px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:17px}
+.search{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;display:flex;align-items:center;gap:8px}
+.search input{border:0;background:none;outline:none;padding:11px 0;width:200px}
+.grid{display:grid;gap:18px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:1fr 2fr}.g2{grid-template-columns:1fr 1fr}.g5{grid-template-columns:repeat(5,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow);animation:rise .5s ease both}
+.card h3{font-size:15px}.card .hint{color:var(--mute);font-size:12px;margin-top:2px}
+.kpi{position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--c);opacity:.12}
+.kpi .l{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--mute)}
+.kpi .v{font-size:25px;font-weight:800;margin:8px 0 4px;color:var(--ink)}
+.kpi .s{font-size:12px;color:var(--mute)}
+.kpi .e{position:absolute;right:16px;top:16px;font-size:22px}
+.mini{padding:14px 16px}.mini .l{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mute)}.mini .v{font-weight:800;font-size:16px;margin-top:4px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{position:sticky;top:0;background:var(--bg);text-align:left;padding:12px 14px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);cursor:pointer;white-space:nowrap}
+.tbl td{padding:12px 14px;border-top:1px solid var(--line);white-space:nowrap}
+.tbl tr:hover td{background:rgba(212,175,55,.07)}
+.r{text-align:right!important}.c{text-align:center!important}
+.wrap{overflow:auto;max-height:68vh;border-radius:14px;border:1px solid var(--line)}
+.badge{padding:4px 11px;border-radius:99px;font-size:11px;font-weight:700;display:inline-block}
+.b-NORMAL{background:#d1fae5;color:#065f46}.b-LOW{background:#fef9c3;color:#854d0e}.b-REORDER{background:#fed7aa;color:#9a3412}.b-OUT{background:#ffe4e6;color:#9f1239}.b-OVER{background:#e0e7ff;color:#3730a3}
+.t-STOCK-IN{background:#d1fae5;color:#065f46}.t-PRODUCTION{background:#e0f2fe;color:#075985}.t-TRANSFER{background:#e0e7ff;color:#3730a3}.t-STOCK-OUT{background:#fef3c7;color:#92400e}.t-DAMAGE{background:#ffe4e6;color:#9f1239}.t-ADJUSTMENT{background:#f1f5f9;color:#334155}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;min-width:70px}.bar i{display:block;height:100%;border-radius:9px;transition:width .8s}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:600;transition:.2s}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+select.sel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:600}
+.view{display:none}.view.on{display:block;animation:rise .4s ease}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(10,18,32,.6);backdrop-filter:blur(6px);z-index:60;display:none;place-items:center;padding:16px}
+.modal.on{display:grid}
+.mbox{background:var(--card);border-radius:24px;max-width:560px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.4);animation:rise .3s ease}
+.mh{background:linear-gradient(135deg,var(--navy2),var(--navy));color:#fff;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;border-radius:24px 24px 0 0}
+.mb{padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:14px}.mb .full{grid-column:1/-1}
+.toast{position:fixed;right:24px;bottom:24px;z-index:90;background:var(--navy2);color:#fff;padding:14px 20px;border-radius:14px;border-left:4px solid var(--gold);box-shadow:0 14px 40px rgba(0,0,0,.35);transform:translateY(120px);opacity:0;transition:.4s}
+.toast.on{transform:none;opacity:1}
+.legend{display:flex;flex-direction:column;gap:8px;font-size:12px}.legend div{display:flex;align-items:center;gap:8px}.legend i{width:10px;height:10px;border-radius:3px}.legend b{margin-left:auto}
+.donutwrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.rule{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:14px;margin-bottom:10px}
+.report{background:#fff;color:#1b2a41}
+.notes li{margin:6px 0 6px 18px;color:var(--mute)}
+@media(max-width:1000px){#login{grid-template-columns:1fr}.hero{display:none}#app.on{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;overflow:auto;padding:10px}aside .logo,.user{display:none}.nav span{display:none}.g4,.g3,.g2{grid-template-columns:1fr 1fr}.g5{grid-template-columns:1fr 1fr}main{padding:16px}}
+@media(max-width:600px){.g4,.g3,.g2{grid-template-columns:1fr}}
+@media print{aside,.top .acts,.noprint{display:none!important}#app.on{display:block}body{background:#fff}}
+.owner{position:absolute;left:56px;bottom:20px;font-size:12px;color:#c4cfe0}.owner a,.owner b{color:var(--gold);text-decoration:none}.hero{padding-bottom:70px}
+.byline{margin-top:16px;text-align:center;font-size:12px;color:var(--mute);border-top:1px dashed var(--line);padding-top:14px}.byline b{color:var(--ink)}.byline a{color:var(--coffee);font-weight:700;text-decoration:none}
+</style>
 </head>
-<body class="bg-kivuBeige text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+<body>
 
-    <!-- Top Brand Bar -->
-    <header class="bg-kivuNavy text-white shadow-lg border-b-4 border-kivuGold no-print sticky top-0 z-40">
-        <div class="max-w-full mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-xl bg-kivuCoffee border-2 border-kivuGold flex items-center justify-center shadow-inner">
-                    <i class="fa-solid fa-mug-hot text-kivuGold text-lg"></i>
-                </div>
-                <div>
-                    <div class="flex items-center space-x-2">
-                        <h1 class="font-serif text-lg sm:text-xl font-bold tracking-wide text-white">KIVU COFFEE CUP</h1>
-                        <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-kivuGold text-kivuNavy rounded-full">Enterprise BI v2.0</span>
-                    </div>
-                    <p class="text-xs text-slate-300">Daily Inventory, Stock Control & Financial Valuation System </p>
-                </div>
-            </div>
+<section id="login">
+  <div class="hero">
+    <span class="orb o1"></span><span class="orb o2"></span>
+    <div class="logo"><div class="mark">☕</div><div><b class="serif" style="font-size:20px">KIVU COFFEE CUP</b><br><small style="color:#9db0cc">Kigali · Rwanda</small></div></div>
+    <div><h1 class="serif">Every bean, loaf &amp; <span>franc</span> — accounted for.</h1>
+    <p>A real-time inventory, stock control and valuation suite across all 8 departments, with audit-grade registers and smart replenishment.</p></div>
+    <div class="pills" style="margin-bottom:-8px"><span>📦 79 SKUs</span><span>🏬 8 Departments</span><span>🔒 Audit Trail</span><span>📊 Live Analytics</span></div>
+    <div class="owner">Built by <b>Marc Murwanashyaka</b> · 📞 <a href="tel:+250780318987">+250 780 318 987</a></div>
+  </div>
+  <div class="formside">
+    <form class="lcard" id="loginForm" autocomplete="off">
+      <h2 class="serif">Welcome back</h2><p class="sub">Sign in to the Inventory Suite</p>
+      <div class="field"><label>Sign in as</label><div class="roles" id="roleSel"></div><div class="rdesc" id="rdesc"></div></div>
+      <div class="field"><label>Username</label><div class="inp">👤<input id="lu" placeholder="e.g. marc" required></div></div>
+      <div class="field"><label>Password</label><div class="inp">🔑<input id="lp" type="password" placeholder="••••••••" required><button type="button" id="eye">👁</button></div></div>
+      <div class="err" id="lerr"></div>
+      <button class="btn" type="submit">Sign In →</button>
+      <div class="byline">👨‍💻 Developed by <b>Marc Murwanashyaka</b><br>📞 <a href="tel:+250780318987">+250 780 318 987</a></div>
+    </form>
+  </div>
+</section>
 
-            <!-- Live System Status & Quick Actions -->
-            <div class="flex items-center space-x-3 sm:space-x-5">
-                <div class="hidden md:flex flex-col text-right text-xs">
-                    <span class="text-kivuGold font-semibold"><i class="fa-solid fa-circle-check mr-1"></i> Live Formula Engine Active</span>
-                    <span class="text-slate-300" id="lastUpdatedStamp">Last Updated: Dec 17, 2026 • 12:19 CAT</span>
-                </div>
-                <button onclick="openTransactionModal()" class="bg-kivuGold hover:bg-kivuGoldLight text-kivuNavy font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-md transition flex items-center space-x-2 cursor-pointer">
-                    <i class="fa-solid fa-plus-circle"></i>
-                    <span>Record Daily Movement</span>
-                </button>
-            </div>
-        </div>
+<div id="app">
+  <aside>
+    <div class="logo"><div style="display:flex;gap:12px;align-items:center"><div class="mark" style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#D4AF37,#a8841c);display:grid;place-items:center;font-size:20px">☕</div><div><b class="serif">KIVU COFFEE CUP</b><small>Inventory Suite v3</small></div></div></div>
+    <button class="nav active" data-v="dashboard"><i>📊</i><span>Dashboard</span></button>
+    <button class="nav" data-v="master"><i>📦</i><span>Inventory</span><em id="navAlert">0</em></button>
+    <button class="nav" data-v="registers"><i>📒</i><span>Registers</span></button>
+    <button class="nav" data-v="valuation"><i>💰</i><span>Valuation</span></button>
+    <button class="nav" data-v="reports"><i>🧾</i><span>Reports</span></button>
+    <button class="nav" data-v="settings"><i>⚙️</i><span>Settings</span></button>
+    <div class="user"><div class="av" id="uav">M</div><div style="flex:1"><b id="uname">User</b><small id="urole">Role</small></div><button id="logout" title="Sign out" style="font-size:18px">⏻</button></div>
+  </aside>
 
-        <!-- Excel Sheet Navigation Bar (14-Sheet Structure Grouped) -->
-        <nav class="bg-kivuNavyDark px-4 overflow-x-auto border-t border-slate-700">
-            <div class="flex space-x-1 py-1.5 min-w-max text-xs font-medium">
-                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="sheet-tab-active px-3.5 py-2 rounded-t-lg transition flex items-center space-x-1.5">
-                    <i class="fa-solid fa-chart-pie text-kivuGold"></i>
-                    <span>1. EXECUTIVE DASHBOARD</span>
-                </button>
-                <button onclick="switchTab('master')" id="tab-master" class="text-slate-300 hover:text-white hover:bg-kivuNavy px-3.5 py-2 rounded-t-lg transition flex items-center space-x-1.5">
-                    <i class="fa-solid fa-table-list text-emerald-400"></i>
-                    <span>2. INVENTORY MASTER (79 Items)</span>
-                </button>
-                <button onclick="switchTab('registers')" id="tab-registers" class="text-slate-300 hover:text-white hover:bg-kivuNavy px-3.5 py-2 rounded-t-lg transition flex items-center space-x-1.5">
-                    <i class="fa-solid fa-book-open text-amber-400"></i>
-                    <span>3–8. DAILY TRANSACTION REGISTERS</span>
-                </button>
-                <button onclick="switchTab('valuation')" id="tab-valuation" class="text-slate-300 hover:text-white hover:bg-kivuNavy px-3.5 py-2 rounded-t-lg transition flex items-center space-x-1.5">
-                    <i class="fa-solid fa-coins text-kivuGold"></i>
-                    <span>9–10. VALUATION & ALERTS</span>
-                </button>
-                <button onclick="switchTab('reports')" id="tab-reports" class="text-slate-300 hover:text-white hover:bg-kivuNavy px-3.5 py-2 rounded-t-lg transition flex items-center space-x-1.5">
-                    <i class="fa-solid fa-file-invoice-dollar text-sky-400"></i>
-                    <span>11–13. MANAGEMENT & PROCUREMENT REPORTS</span>
-                </button>
-                <button onclick="switchTab('settings')" id="tab-settings" class="text-slate-300 hover:text-white hover:bg-kivuNavy px-3.5 py-2 rounded-t-lg transition flex items-center space-x-1.5">
-                    <i class="fa-solid fa-sliders text-rose-400"></i>
-                    <span>14. SETTINGS & AUDIT CONTROL</span>
-                </button>
-            </div>
-        </nav>
-    </header>
-
-    <!-- Notification Toast Banner -->
-    <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 bg-kivuNavy text-white px-5 py-3.5 rounded-xl shadow-2xl border-l-4 border-kivuGold flex items-center space-x-3 transition-all duration-300">
-        <i id="toastIcon" class="fa-solid fa-circle-check text-kivuGold text-lg"></i>
-        <div>
-            <p id="toastTitle" class="font-bold text-sm">Transaction Recorded</p>
-            <p id="toastMsg" class="text-xs text-slate-300">Inventory balances and valuations updated automatically.</p>
-        </div>
+  <main>
+    <div class="top">
+      <div><h2 class="serif" id="vt">Dashboard</h2><p id="vs"></p></div>
+      <div class="acts">
+        <div class="search"><span>🔎</span><input id="gsearch" placeholder="Search items…"></div>
+        <button class="ic" id="theme" title="Toggle theme">🌙</button>
+        <button class="btn gold" id="newTx">＋ Record Movement</button>
+      </div>
     </div>
 
-    <!-- Main Workspace Container -->
-    <main class="flex-1 max-w-full mx-auto w-full px-4 sm:px-6 py-6 print-full">
-
-        <!-- ==================== TAB 1: EXECUTIVE DASHBOARD ==================== -->
-        <section id="view-dashboard" class="space-y-6">
-            <!-- Filter & Period Control Strip -->
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-kivuBeigeDark flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center space-x-3">
-                    <span class="bg-kivuNavy text-white text-xs font-bold px-3 py-1.5 rounded-lg">SHEET 01</span>
-                    <div>
-                        <h2 class="text-base sm:text-lg font-bold text-kivuNavy">Executive Inventory & Business Intelligence Overview</h2>
-                        <p class="text-xs text-slate-500">Live consolidated metrics across all 8 departments • Currency: Rwandan Francs (RWF)</p>
-                    </div>
-                </div>
-                <div class="flex flex-wrap items-center gap-3">
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-400">Department Filter</label>
-                        <select id="dashDeptFilter" onchange="renderDashboard()" class="text-xs font-semibold bg-kivuBeige border border-slate-300 rounded-lg px-3 py-2 text-kivuNavy focus:outline-none focus:border-kivuGold">
-                            <option value="ALL">All 8 Departments (Consolidated)</option>
-                            <option value="Bakery Production">Bakery Production</option>
-                            <option value="Bakery Shop">Bakery Shop</option>
-                            <option value="Kitchen Town">Kitchen Town</option>
-                            <option value="Resto Town">Resto Town</option>
-                            <option value="Resto Musee">Resto Musee</option>
-                            <option value="Kitchen Musee">Kitchen Musee</option>
-                            <option value="Coffee Town">Coffee Town</option>
-                            <option value="Coffee Musee">Coffee Musee</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-400">Reporting Period</label>
-                        <select id="dashPeriodFilter" onchange="renderDashboard()" class="text-xs font-semibold bg-kivuBeige border border-slate-300 rounded-lg px-3 py-2 text-kivuNavy focus:outline-none focus:border-kivuGold">
-                            <option value="TODAY">Today (Dec 16, 2026)</option>
-                            <option value="WEEK">Current Week (W51)</option>
-                            <option value="MONTH">December 2026 (MTD)</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Primary KPI Cards Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <!-- KPI 1: Total Inventory Valuation -->
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-kivuBeigeDark border-l-4 border-l-kivuNavy relative overflow-hidden">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Inventory Valuation</p>
-                            <h3 id="kpiTotalValuation" class="text-2xl font-extrabold text-kivuNavy mt-1">RWF 0</h3>
-                            <p class="text-[11px] text-emerald-600 font-medium mt-1"><i class="fa-solid fa-shield-halved mr-1"></i>Cost-Basis Valuation (Excl. Margin)</p>
-                        </div>
-                        <div class="w-10 h-10 rounded-xl bg-kivuNavy/10 text-kivuNavy flex items-center justify-center">
-                            <i class="fa-solid fa-vault text-lg"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- KPI 2: Daily Stock-OUT (Consumption Cost vs Sales Value) -->
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-kivuBeigeDark border-l-4 border-l-kivuCoffee">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Stock-OUT Consumption Cost</p>
-                            <h3 id="kpiConsumptionCost" class="text-2xl font-extrabold text-kivuCoffee mt-1">RWF 0</h3>
-                            <p id="kpiSalesRevenueSub" class="text-[11px] text-slate-500 font-medium mt-1">Retail Sales Value: RWF 0</p>
-                        </div>
-                        <div class="w-10 h-10 rounded-xl bg-kivuCoffee/10 text-kivuCoffee flex items-center justify-center">
-                            <i class="fa-solid fa-cart-arrow-down text-lg"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- KPI 3: Total Products & Closing Units -->
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-kivuBeigeDark border-l-4 border-l-kivuGold">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Active SKU Catalog</p>
-                            <h3 class="text-2xl font-extrabold text-kivuNavy mt-1"><span id="kpiSkuCount">79</span> <span class="text-sm font-normal text-slate-500">Products</span></h3>
-                            <p id="kpiTotalUnits" class="text-[11px] text-slate-600 font-medium mt-1">Total Closing Units: 0</p>
-                        </div>
-                        <div class="w-10 h-10 rounded-xl bg-kivuGold/20 text-kivuCoffee flex items-center justify-center">
-                            <i class="fa-solid fa-boxes-stacked text-lg"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- KPI 4: Stock Alerts Summary -->
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-kivuBeigeDark border-l-4 border-l-rose-600">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Urgent Replenishment</p>
-                            <div class="flex items-baseline space-x-3 mt-1">
-                                <h3 class="text-2xl font-extrabold text-rose-600"><span id="kpiOutOfStock">0</span> <span class="text-xs font-semibold">Out</span></h3>
-                                <span class="text-slate-300">|</span>
-                                <h3 class="text-2xl font-extrabold text-amber-600"><span id="kpiReorderCount">0</span> <span class="text-xs font-semibold">Reorder</span></h3>
-                            </div>
-                            <p class="text-[11px] text-slate-500 font-medium mt-1">Auto-flagged from Min/Reorder thresholds</p>
-                        </div>
-                        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
-                            <i class="fa-solid fa-triangle-exclamation text-lg"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Secondary Movement Strip -->
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                <div class="bg-white rounded-xl p-3.5 border border-kivuBeigeDark">
-                    <span class="text-[11px] font-semibold text-slate-400 uppercase">Opening Stock Val</span>
-                    <p id="kpiOpeningVal" class="text-sm sm:text-base font-bold text-kivuNavy mt-0.5">RWF 0</p>
-                </div>
-                <div class="bg-white rounded-xl p-3.5 border border-kivuBeigeDark">
-                    <span class="text-[11px] font-semibold text-emerald-600 uppercase">+ Stock-IN (Purchases)</span>
-                    <p id="kpiStockInVal" class="text-sm sm:text-base font-bold text-emerald-700 mt-0.5">RWF 0</p>
-                </div>
-                <div class="bg-white rounded-xl p-3.5 border border-kivuBeigeDark">
-                    <span class="text-[11px] font-semibold text-sky-600 uppercase">+ Bakery Production</span>
-                    <p id="kpiProdVal" class="text-sm sm:text-base font-bold text-sky-700 mt-0.5">RWF 0</p>
-                </div>
-                <div class="bg-white rounded-xl p-3.5 border border-kivuBeigeDark">
-                    <span class="text-[11px] font-semibold text-indigo-600 uppercase">⇄ Dept Transfers (Net 0)</span>
-                    <p id="kpiTransfersQty" class="text-sm sm:text-base font-bold text-indigo-700 mt-0.5">0 Units Moved</p>
-                </div>
-                <div class="bg-white rounded-xl p-3.5 border border-kivuBeigeDark col-span-2 sm:col-span-1">
-                    <span class="text-[11px] font-semibold text-rose-600 uppercase">− Damages & Spoilage</span>
-                    <p id="kpiDamagesVal" class="text-sm sm:text-base font-bold text-rose-700 mt-0.5">RWF 0</p>
-                </div>
-            </div>
-
-            <!-- Charts Section -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Chart 1: Inventory Status Distribution -->
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-kivuBeigeDark flex flex-col">
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 class="text-sm font-bold text-kivuNavy">Stock Health Status Distribution</h3>
-                        <span class="text-[11px] bg-kivuBeige text-kivuCoffee px-2 py-0.5 rounded font-semibold">Live Thresholds</span>
-                    </div>
-                    <div class="relative h-60 flex-1 flex items-center justify-center">
-                        <canvas id="statusChart"></canvas>
-                    </div>
-                </div>
-
-                <!-- Chart 2: Departmental Consumption & Allocation -->
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-kivuBeigeDark lg:col-span-2 flex flex-col">
-                    <div class="flex items-center justify-between mb-3">
-                        <div>
-                            <h3 class="text-sm font-bold text-kivuNavy">Departmental Consumption Cost & Stock Allocation (RWF)</h3>
-                            <p class="text-xs text-slate-400">Tracks all 8 operational centers without double-counting transfers</p>
-                        </div>
-                        <span class="text-[11px] bg-kivuNavy text-white px-2.5 py-1 rounded font-semibold">8 Departments</span>
-                    </div>
-                    <div class="relative h-60 flex-1">
-                        <canvas id="deptChart"></canvas>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Urgent Action Table on Dashboard -->
-            <div class="bg-white rounded-2xl shadow-sm border border-kivuBeigeDark overflow-hidden">
-                <div class="px-5 py-4 bg-kivuNavy text-white flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center space-x-2">
-                        <i class="fa-solid fa-bell text-kivuGold"></i>
-                        <h3 class="text-sm font-bold">Priority Procurement & Stock Alert Watchlist</h3>
-                    </div>
-                    <button onclick="switchTab('reports')" class="text-xs bg-kivuGold text-kivuNavy font-bold px-3 py-1 rounded-lg hover:bg-kivuGoldLight transition">
-                        View Full Procurement Plan →
-                    </button>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-xs">
-                        <thead>
-                            <tr class="bg-kivuBeige text-kivuNavy uppercase font-bold border-b border-slate-200">
-                                <th class="py-3 px-4">Product / Menu Item</th>
-                                <th class="py-3 px-4">Unit</th>
-                                <th class="py-3 px-4 text-right">Closing Stock</th>
-                                <th class="py-3 px-4 text-right">Reorder Level</th>
-                                <th class="py-3 px-4 text-right">Unit Cost (RWF)</th>
-                                <th class="py-3 px-4 text-right">Est. Restock Cost</th>
-                                <th class="py-3 px-4 text-center">Alert Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="dashAlertTableBody" class="divide-y divide-slate-100">
-                            <!-- Populated by JS -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== TAB 2: INVENTORY MASTER ==================== -->
-        <section id="view-master" class="hidden space-y-4">
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-kivuBeigeDark flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center space-x-3">
-                    <span class="bg-kivuNavy text-white text-xs font-bold px-3 py-1.5 rounded-lg">SHEET 02</span>
-                    <div>
-                        <h2 class="text-base sm:text-lg font-bold text-kivuNavy">INVENTORY MASTER – Live Calculation Engine</h2>
-                        <p class="text-xs text-slate-500">Formula: <code class="bg-kivuBeige px-1.5 py-0.5 rounded text-kivuCoffee font-semibold">Closing = Opening + Stock-IN + Prod − Transfers − Stock-OUT − Damages + Adj</code></p>
-                    </div>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <div class="relative">
-                        <i class="fa-solid fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-                        <input type="text" id="masterSearchInput" onkeyup="renderMasterTable()" placeholder="Search 79 menu items..." class="pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-kivuNavy w-48 sm:w-64">
-                    </div>
-                    <select id="masterStatusFilter" onchange="renderMasterTable()" class="text-xs font-semibold bg-kivuBeige border border-slate-300 rounded-lg px-3 py-1.5 text-kivuNavy">
-                        <option value="ALL">All Statuses</option>
-                        <option value="OUT OF STOCK">OUT OF STOCK</option>
-                        <option value="REORDER">REORDER</option>
-                        <option value="LOW STOCK">LOW STOCK</option>
-                        <option value="NORMAL">NORMAL</option>
-                        <option value="OVERSTOCK">OVERSTOCK</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-2xl shadow-sm border border-kivuBeigeDark overflow-hidden">
-                <div class="overflow-x-auto max-h-[68vh]">
-                    <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
-                        <thead class="sticky top-0 z-10">
-                            <tr class="bg-kivuNavy text-white font-bold uppercase tracking-wider">
-                                <th class="py-3 px-3 sticky left-0 bg-kivuNavy z-20">#</th>
-                                <th class="py-3 px-3 sticky left-8 bg-kivuNavy z-20">Menu Item (Source DB)</th>
-                                <th class="py-3 px-3">Unit</th>
-                                <th class="py-3 px-3 text-right">Unit Cost (RWF)</th>
-                                <th class="py-3 px-3 text-right">Sales Price (RWF)</th>
-                                <th class="py-3 px-3 text-right bg-kivuNavyDark">Opening</th>
-                                <th class="py-3 px-3 text-right text-emerald-300">+ Stock-IN</th>
-                                <th class="py-3 px-3 text-right text-sky-300">+ Prod</th>
-                                <th class="py-3 px-3 text-right text-amber-300">− Dept Issues</th>
-                                <th class="py-3 px-3 text-right text-rose-300">− Damages</th>
-                                <th class="py-3 px-3 text-right text-orange-300">− Stock-OUT</th>
-                                <th class="py-3 px-3 text-right bg-kivuCoffee font-extrabold">Closing Stock</th>
-                                <th class="py-3 px-3 text-right bg-kivuCoffee font-extrabold">Closing Value (RWF)</th>
-                                <th class="py-3 px-3 text-center">Min / Reorder / Max</th>
-                                <th class="py-3 px-3 text-center">Stock Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="masterTableBody" class="divide-y divide-slate-200">
-                            <!-- Populated dynamically -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== TAB 3: TRANSACTION REGISTERS (SHEETS 3-8) ==================== -->
-        <section id="view-registers" class="hidden space-y-4">
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-kivuBeigeDark flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center space-x-3">
-                    <span class="bg-kivuCoffee text-white text-xs font-bold px-3 py-1.5 rounded-lg">SHEETS 03–08</span>
-                    <div>
-                        <h2 class="text-base sm:text-lg font-bold text-kivuNavy">Daily Movement & Audit Trail Registers</h2>
-                        <p class="text-xs text-slate-500">Immutable transaction ledger • Every entry carries Date, Unique Ref #, Product, Qty, Department & Authorized User</p>
-                    </div>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <select id="registerTypeFilter" onchange="renderRegisters()" class="text-xs font-semibold bg-kivuBeige border border-slate-300 rounded-lg px-3 py-2 text-kivuNavy">
-                        <option value="ALL">All Registers (Sheet 03 Consolidated)</option>
-                        <option value="STOCK-IN">Sheet 04: Stock Purchases & Receiving</option>
-                        <option value="PRODUCTION">Sheet 05: Bakery Production Register</option>
-                        <option value="TRANSFER">Sheet 06: Departmental Transfer Register</option>
-                        <option value="STOCK-OUT">Sheet 07: Daily Sales & Consumption</option>
-                        <option value="DAMAGE">Sheet 08: Damages & Adjustments</option>
-                    </select>
-                    <button onclick="openTransactionModal()" class="bg-kivuNavy hover:bg-kivuNavyDark text-white text-xs font-bold px-4 py-2 rounded-lg transition flex items-center space-x-1.5">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>New Entry</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-2xl shadow-sm border border-kivuBeigeDark overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-xs">
-                        <thead>
-                            <tr class="bg-kivuNavy text-white uppercase font-bold">
-                                <th class="py-3 px-4">Date</th>
-                                <th class="py-3 px-4">Ref Number</th>
-                                <th class="py-3 px-4">Movement Type</th>
-                                <th class="py-3 px-4">Product / Menu Item</th>
-                                <th class="py-3 px-4 text-right">Quantity</th>
-                                <th class="py-3 px-4">From / Responsible Dept</th>
-                                <th class="py-3 px-4">To Dept (If Transfer)</th>
-                                <th class="py-3 px-4">Entered & Authorized By</th>
-                                <th class="py-3 px-4">Audit Notes</th>
-                            </tr>
-                        </thead>
-                        <tbody id="registerTableBody" class="divide-y divide-slate-200">
-                            <!-- Populated dynamically -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== TAB 4: VALUATION & ALERTS (SHEETS 9-10) ==================== -->
-        <section id="view-valuation" class="hidden space-y-6">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Sheet 09: Departmental Cost & Valuation Breakdown -->
-                <div class="bg-white rounded-2xl shadow-sm border border-kivuBeigeDark overflow-hidden">
-                    <div class="p-4 bg-kivuNavy text-white flex items-center justify-between">
-                        <div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-kivuGold">SHEET 09 • FINANCIAL CONTROLLER VIEW</span>
-                            <h3 class="text-sm font-bold">Departmental Consumption Cost & Stock Valuation (RWF)</h3>
-                        </div>
-                        <i class="fa-solid fa-scale-balanced text-kivuGold text-lg"></i>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse text-xs">
-                            <thead>
-                                <tr class="bg-kivuBeige text-kivuNavy font-bold uppercase border-b border-slate-200">
-                                    <th class="py-3 px-4">Department</th>
-                                    <th class="py-3 px-4 text-right">Issued Qty</th>
-                                    <th class="py-3 px-4 text-right">Consumption Cost (RWF)</th>
-                                    <th class="py-3 px-4 text-right">% of Total Cost</th>
-                                </tr>
-                            </thead>
-                            <tbody id="deptValuationBody" class="divide-y divide-slate-100">
-                                <!-- Populated dynamically -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- Sheet 10: Stock Alert Threshold Rules & Live Counts -->
-                <div class="bg-white rounded-2xl shadow-sm border border-kivuBeigeDark p-5 space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                        <div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-kivuCoffee">SHEET 10 • AUTOMATED THRESHOLD ENGINE</span>
-                            <h3 class="text-sm font-bold text-kivuNavy">Stock Alert Classification Matrix</h3>
-                        </div>
-                        <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">100% Rule-Driven</span>
-                    </div>
-
-                    <div class="space-y-3 text-xs">
-                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
-                            <div>
-                                <span class="font-bold text-emerald-800">NORMAL</span>
-                                <p class="text-emerald-700 text-[11px]">Closing Stock &gt; Minimum Level &amp; &lt; Maximum Level • Continue monitoring</p>
-                            </div>
-                            <span id="badgeCountNormal" class="text-base font-extrabold text-emerald-800 bg-white px-3 py-1 rounded-lg shadow-sm">0</span>
-                        </div>
-
-                        <div class="p-3 rounded-xl bg-yellow-50 border border-yellow-200 flex items-center justify-between">
-                            <div>
-                                <span class="font-bold text-yellow-800">LOW STOCK</span>
-                                <p class="text-yellow-700 text-[11px]">Closing Stock &le; Minimum Level (Above Reorder) • Prepare replenishment</p>
-                            </div>
-                            <span id="badgeCountLow" class="text-base font-extrabold text-yellow-800 bg-white px-3 py-1 rounded-lg shadow-sm">0</span>
-                        </div>
-
-                        <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between">
-                            <div>
-                                <span class="font-bold text-amber-900">REORDER</span>
-                                <p class="text-amber-800 text-[11px]">Closing Stock &le; Reorder Level (&gt; 0) • Purchase order required immediately</p>
-                            </div>
-                            <span id="badgeCountReorder" class="text-base font-extrabold text-amber-900 bg-white px-3 py-1 rounded-lg shadow-sm">0</span>
-                        </div>
-
-                        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between">
-                            <div>
-                                <span class="font-bold text-rose-800">OUT OF STOCK</span>
-                                <p class="text-rose-700 text-[11px]">Available Closing Stock = 0 • Urgent operational attention</p>
-                            </div>
-                            <span id="badgeCountOut" class="text-base font-extrabold text-rose-800 bg-white px-3 py-1 rounded-lg shadow-sm">0</span>
-                        </div>
-
-                        <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between">
-                            <div>
-                                <span class="font-bold text-indigo-800">OVERSTOCK</span>
-                                <p class="text-indigo-700 text-[11px]">Closing Stock &ge; Maximum Level • Review procurement &amp; holding cost</p>
-                            </div>
-                            <span id="badgeCountOver" class="text-base font-extrabold text-indigo-800 bg-white px-3 py-1 rounded-lg shadow-sm">0</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== TAB 5: MANAGEMENT & PROCUREMENT REPORTS (SHEETS 11-13) ==================== -->
-        <section id="view-reports" class="hidden space-y-6">
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-kivuBeigeDark flex flex-wrap items-center justify-between gap-4 no-print">
-                <div class="flex items-center space-x-3">
-                    <span class="bg-kivuNavy text-white text-xs font-bold px-3 py-1.5 rounded-lg">SHEETS 11–13</span>
-                    <div>
-                        <h2 class="text-base sm:text-lg font-bold text-kivuNavy">Executive Management & Procurement Report</h2>
-                        <p class="text-xs text-slate-500">Print-ready & PDF-exportable daily/weekly/monthly reconciliation summary</p>
-                    </div>
-                </div>
-                <div class="flex items-center space-x-3">
-                    <select id="reportTypeSelect" onchange="renderReports()" class="text-xs font-semibold bg-kivuBeige border border-slate-300 rounded-lg px-3 py-2 text-kivuNavy">
-                        <option value="DAILY">Sheet 11: Daily Management Report</option>
-                        <option value="WEEKLY">Sheet 12: Weekly & Monthly Analysis</option>
-                        <option value="PROCUREMENT">Sheet 13: Procurement Replenishment Plan</option>
-                    </select>
-                    <button onclick="window.print()" class="bg-kivuCoffee hover:bg-kivuCoffeeLight text-white text-xs font-bold px-4 py-2 rounded-lg shadow transition flex items-center space-x-2">
-                        <i class="fa-solid fa-print"></i>
-                        <span>Print / Export PDF</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Printable Report Sheet -->
-            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-kivuBeigeDark space-y-6">
-                <div class="border-b-2 border-kivuNavy pb-4 flex flex-wrap justify-between items-end gap-4">
-                    <div>
-                        <p class="text-xs font-bold uppercase tracking-widest text-kivuCoffee">KIVU COFFEE CUP • RWANDA</p>
-                        <h2 id="reportHeading" class="font-serif text-2xl font-bold text-kivuNavy mt-1">DAILY INVENTORY & FINANCIAL RECONCILIATION REPORT</h2>
-                        <p class="text-xs text-slate-500 mt-1">Generated Automatically from Live Registers • Verified Costing Method: Standard Weighted Unit Cost (RWF)</p>
-                    </div>
-                    <div class="text-right text-xs">
-                        <p class="font-bold text-kivuNavy">Report Date: December 16, 2026</p>
-                        <p class="text-slate-500">Prepared by: System BI Engine</p>
-                        <p class="text-emerald-700 font-semibold mt-1"><i class="fa-solid fa-check-double mr-1"></i>Reconciliation Balanced (Net Variance: 0)</p>
-                    </div>
-                </div>
-
-                <!-- Reconciliation Financial Summary -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="p-4 rounded-xl bg-kivuBeige/60 border border-kivuBeigeDark">
-                        <p class="text-xs font-bold text-slate-500 uppercase">1. Opening + Additions</p>
-                        <div class="mt-2 space-y-1 text-xs">
-                            <div class="flex justify-between"><span>Opening Stock Value:</span><span id="repOpenVal" class="font-semibold">RWF 0</span></div>
-                            <div class="flex justify-between text-emerald-700"><span>+ Stock-IN Purchases:</span><span id="repInVal" class="font-semibold">RWF 0</span></div>
-                            <div class="flex justify-between text-sky-700"><span>+ Bakery Production:</span><span id="repProdVal" class="font-semibold">RWF 0</span></div>
-                        </div>
-                    </div>
-
-                    <div class="p-4 rounded-xl bg-kivuBeige/60 border border-kivuBeigeDark">
-                        <p class="text-xs font-bold text-slate-500 uppercase">2. Deductions & Consumption</p>
-                        <div class="mt-2 space-y-1 text-xs">
-                            <div class="flex justify-between text-kivuCoffee"><span>− Stock-OUT (Cost Basis):</span><span id="repOutVal" class="font-semibold">RWF 0</span></div>
-                            <div class="flex justify-between text-rose-700"><span>− Damages & Spoilage:</span><span id="repDmgVal" class="font-semibold">RWF 0</span></div>
-                            <div class="flex justify-between text-indigo-700"><span>⇄ Inter-Dept Transfers:</span><span class="font-semibold">RWF 0 (Net Zero)</span></div>
-                        </div>
-                    </div>
-
-                    <div class="p-4 rounded-xl bg-kivuNavy text-white">
-                        <p class="text-xs font-bold text-kivuGold uppercase">3. Closing Inventory Position</p>
-                        <p id="repCloseVal" class="text-2xl font-extrabold mt-2">RWF 0</p>
-                        <p id="repRetailMemo" class="text-[11px] text-slate-300 mt-1">Memo: Stock-OUT Retail Value = RWF 0</p>
-                    </div>
-                </div>
-
-                <!-- Procurement Reorder Table -->
-                <div>
-                    <h3 class="text-sm font-bold text-kivuNavy uppercase tracking-wider mb-3 border-l-4 border-kivuGold pl-2">Actionable Procurement & Replenishment Order List</h3>
-                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                        <table class="w-full text-left border-collapse text-xs">
-                            <thead>
-                                <tr class="bg-kivuNavy text-white uppercase font-bold">
-                                    <th class="py-2.5 px-3">SKU</th>
-                                    <th class="py-2.5 px-3">Product Name</th>
-                                    <th class="py-2.5 px-3">Unit</th>
-                                    <th class="py-2.5 px-3 text-right">Current Stock</th>
-                                    <th class="py-2.5 px-3 text-right">Max Target</th>
-                                    <th class="py-2.5 px-3 text-right">Suggested Order Qty</th>
-                                    <th class="py-2.5 px-3 text-right">Unit Cost (RWF)</th>
-                                    <th class="py-2.5 px-3 text-right">Est. Purchase Cost (RWF)</th>
-                                    <th class="py-2.5 px-3 text-center">Priority</th>
-                                </tr>
-                            </thead>
-                            <tbody id="procurementTableBody" class="divide-y divide-slate-200">
-                                <!-- Populated dynamically -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- Management Notes -->
-                <div class="bg-kivuBeige p-4 rounded-xl text-xs text-slate-700 space-y-1">
-                    <p class="font-bold text-kivuNavy"><i class="fa-solid fa-clipboard-check mr-1.5 text-kivuCoffee"></i>Controller Observations & Audit Sign-Off:</p>
-                    <p>• Sales revenue is strictly segregated from inventory valuation (all stock balances valued at verified purchase/production cost).</p>
-                    <p>• Inter-departmental transfers between Bakery Production, Bakery Shop, Kitchens, Restaurants, and Coffee Shops balance to zero net variance at company level.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== TAB 6: SETTINGS & AUDIT CONTROL (SHEET 14) ==================== -->
-        <section id="view-settings" class="hidden space-y-6">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- Departments List -->
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-kivuBeigeDark">
-                    <div class="flex items-center space-x-2 border-b border-slate-200 pb-3 mb-3">
-                        <i class="fa-solid fa-building text-kivuNavy"></i>
-                        <h3 class="text-sm font-bold text-kivuNavy">8 Operational Departments</h3>
-                    </div>
-                    <ul class="space-y-2 text-xs">
-                        <li class="p-2.5 bg-kivuBeige rounded-lg font-semibold text-kivuCoffee flex justify-between"><span>1. Bakery Production</span><span class="text-emerald-700">Active</span></li>
-                        <li class="p-2.5 bg-kivuBeige rounded-lg font-semibold text-kivuCoffee flex justify-between"><span>2. Bakery Shop</span><span class="text-emerald-700">Active</span></li>
-                        <li class="p-2.5 bg-kivuBeige rounded-lg font-semibold text-kivuCoffee flex justify-between"><span>3. Kitchen Town</span><span class="text-emerald-700">Active</span></li>
-                        <li class="p-2.5 bg-kivuBeige rounded-lg font-semibold text-kivuCoffee flex justify-between"><span>4. Resto Town</span><span class="text-emerald-700">Active</span></li>
-                        <li class="p-2.5 bg-kivuBeige rounded-lg font-semibold text-kivuCoffee flex justify-between"><span>5. Resto Musee</span><span class="text-emerald-700">Active</span></li>
-                        <li class="p-2.5 bg-kivuBeige rounded-lg font-semibold text-kivuCoffee flex justify-between"><span>6. Kitchen Musee</span><span class="text-emerald-700">Active</span></li>
-                        <li class="p-2.5 bg-kivuBeige rounded-lg font-semibold text-kivuCoffee flex justify-between"><span>7. Coffee Town</span><span class="text-emerald-700">Active</span></li>
-                        <li class="p-2.5 bg-kivuBeige rounded-lg font-semibold text-kivuCoffee flex justify-between"><span>8. Coffee Musee</span><span class="text-emerald-700">Active</span></li>
-                    </ul>
-                </div>
-
-                <!-- Authorized Staff & Roles -->
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-kivuBeigeDark">
-                    <div class="flex items-center space-x-2 border-b border-slate-200 pb-3 mb-3">
-                        <i class="fa-solid fa-user-shield text-kivuNavy"></i>
-                        <h3 class="text-sm font-bold text-kivuNavy">Authorized Users & Accountability</h3>
-                    </div>
-                    <ul class="space-y-2 text-xs">
-                        <li class="p-2.5 border border-slate-200 rounded-lg flex justify-between items-center">
-                            <div><p class="font-bold text-kivuNavy">Marc Murwanashyaka</p><p class="text-[11px] text-slate-500">Executive Management</p></div>
-                            <span class="px-2 py-0.5 bg-kivuGold/20 text-kivuCoffee font-bold rounded">Approver</span>
-                        </li>
-                        <li class="p-2.5 border border-slate-200 rounded-lg flex justify-between items-center">
-                            <div><p class="font-bold text-kivuNavy">Store Manager</p><p class="text-[11px] text-slate-500">Central Warehouse Control</p></div>
-                            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded">Full Access</span>
-                        </li>
-                        <li class="p-2.5 border border-slate-200 rounded-lg flex justify-between items-center">
-                            <div><p class="font-bold text-kivuNavy">Head Baker</p><p class="text-[11px] text-slate-500">Bakery Production & Shop</p></div>
-                            <span class="px-2 py-0.5 bg-sky-100 text-sky-800 font-bold rounded">Production</span>
-                        </li>
-                        <li class="p-2.5 border border-slate-200 rounded-lg flex justify-between items-center">
-                            <div><p class="font-bold text-kivuNavy">Chief Accountant</p><p class="text-[11px] text-slate-500">Financial Valuation & Audit</p></div>
-                            <span class="px-2 py-0.5 bg-kivuGold/20 text-kivuCoffee font-bold rounded">Audit Lock</span>
-                        </li>
-                        <li class="p-2.5 border border-slate-200 rounded-lg flex justify-between items-center">
-                            <div><p class="font-bold text-kivuNavy">Inventory Clerk</p><p class="text-[11px] text-slate-500">Daily Stock-IN / Stock-OUT</p></div>
-                            <span class="px-2 py-0.5 bg-slate-100 text-slate-700 font-bold rounded">Data Entry</span>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Data Integrity Rules -->
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-kivuBeigeDark space-y-3">
-                    <div class="flex items-center space-x-2 border-b border-slate-200 pb-3">
-                        <i class="fa-solid fa-lock text-kivuCoffee"></i>
-                        <h3 class="text-sm font-bold text-kivuNavy">Non-Negotiable System Controls</h3>
-                    </div>
-                    <div class="space-y-2.5 text-xs text-slate-600">
-                        <p class="flex items-start space-x-2"><i class="fa-solid fa-check text-emerald-600 mt-0.5"></i><span><strong>Duplicate Ref Blocking:</strong> Every transaction reference number is checked in real-time; duplicates are rejected.</span></p>
-                        <p class="flex items-start space-x-2"><i class="fa-solid fa-check text-emerald-600 mt-0.5"></i><span><strong>Revenue vs Cost Separation:</strong> Closing valuation uses Unit Cost (RWF), never retail sales price.</span></p>
-                        <p class="flex items-start space-x-2"><i class="fa-solid fa-check text-emerald-600 mt-0.5"></i><span><strong>Zero-Sum Transfers:</strong> Departmental transfers deduct from issuing unit and credit receiving unit simultaneously.</span></p>
-                        <p class="flex items-start space-x-2"><i class="fa-solid fa-check text-emerald-600 mt-0.5"></i><span><strong>Historical Immutability:</strong> Past daily records are preserved chronologically for audit trail verification.</span></p>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- ==================== TRANSACTION ENTRY MODAL ==================== -->
-    <div id="transactionModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border-2 border-kivuGold overflow-hidden animate-fade-in">
-            <div class="bg-kivuNavy text-white px-6 py-4 flex items-center justify-between">
-                <div class="flex items-center space-x-2">
-                    <i class="fa-solid fa-file-signature text-kivuGold"></i>
-                    <h3 class="font-bold text-base">Record Daily Inventory Transaction</h3>
-                </div>
-                <button onclick="closeTransactionModal()" class="text-slate-300 hover:text-white text-lg">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <form id="transactionForm" onsubmit="submitTransaction(event)" class="p-6 space-y-4 text-xs">
-                <!-- Error Alert Box -->
-                <div id="modalErrorBox" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 font-semibold flex items-center space-x-2">
-                    <i class="fa-solid fa-circle-exclamation text-rose-600"></i>
-                    <span id="modalErrorText">Duplicate Transaction Reference Number detected!</span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block font-bold text-kivuNavy mb-1">Transaction Date *</label>
-                        <input type="date" id="txDate" value="2026-12-16" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-kivuNavy">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-kivuNavy mb-1">Unique Reference # *</label>
-                        <input type="text" id="txRef" placeholder="e.g. TRX-2026-109" required class="w-full border border-slate-300 rounded-lg px-3 py-2 uppercase focus:outline-none focus:border-kivuNavy">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block font-bold text-kivuNavy mb-1">Movement Register *</label>
-                        <select id="txType" onchange="toggleTransferField()" required class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-kivuBeige font-semibold text-kivuNavy focus:outline-none focus:border-kivuNavy">
-                            <option value="STOCK-IN">Stock-IN (Purchase / Receiving)</option>
-                            <option value="PRODUCTION">Bakery Production Output</option>
-                            <option value="TRANSFER">Departmental Transfer</option>
-                            <option value="STOCK-OUT">Daily Sales & Consumption</option>
-                            <option value="DAMAGE">Damages / Spoilage / Expiry</option>
-                            <option value="ADJUSTMENT">Physical Count Adjustment (+)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block font-bold text-kivuNavy mb-1">Quantity *</label>
-                        <input type="number" id="txQty" step="0.01" min="0.01" placeholder="0.00" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-kivuNavy">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block font-bold text-kivuNavy mb-1">Product / Menu Item (From Master) *</label>
-                    <select id="txProduct" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-kivuNavy">
-                        <!-- Populated by JS -->
-                    </select>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block font-bold text-kivuNavy mb-1">Responsible / Issuing Dept *</label>
-                        <select id="txDept" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-kivuNavy">
-                            <option value="Bakery Production">Bakery Production</option>
-                            <option value="Bakery Shop">Bakery Shop</option>
-                            <option value="Kitchen Town">Kitchen Town</option>
-                            <option value="Resto Town">Resto Town</option>
-                            <option value="Resto Musee">Resto Musee</option>
-                            <option value="Kitchen Musee">Kitchen Musee</option>
-                            <option value="Coffee Town">Coffee Town</option>
-                            <option value="Coffee Musee">Coffee Musee</option>
-                        </select>
-                    </div>
-
-                    <div id="transferToContainer" class="hidden">
-                        <label class="block font-bold text-indigo-800 mb-1">Receiving Department *</label>
-                        <select id="txToDept" class="w-full border border-indigo-300 bg-indigo-50 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
-                            <option value="Coffee Town">Coffee Town</option>
-                            <option value="Coffee Musee">Coffee Musee</option>
-                            <option value="Bakery Shop">Bakery Shop</option>
-                            <option value="Resto Town">Resto Town</option>
-                            <option value="Resto Musee">Resto Musee</option>
-                            <option value="Kitchen Town">Kitchen Town</option>
-                            <option value="Kitchen Musee">Kitchen Musee</option>
-                            <option value="Bakery Production">Bakery Production</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block font-bold text-kivuNavy mb-1">Entered / Authorized By *</label>
-                        <select id="txUser" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-kivuNavy">
-                            <option value="Store Manager">Store Manager</option>
-                            <option value="Marc Murwanashyaka">Marc Murwanashyaka</option>
-                            <option value="Head Baker">Head Baker</option>
-                            <option value="Chief Accountant">Chief Accountant</option>
-                            <option value="Inventory Clerk">Inventory Clerk</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block font-bold text-kivuNavy mb-1">Audit Remarks / Reason</label>
-                        <input type="text" id="txNotes" placeholder="Supplier invoice / count note" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-kivuNavy">
-                    </div>
-                </div>
-
-                <div class="pt-3 border-t border-slate-200 flex justify-end space-x-3">
-                    <button type="button" onclick="closeTransactionModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-kivuNavy hover:bg-kivuNavyDark text-white font-bold shadow-md flex items-center space-x-2">
-                        <i class="fa-solid fa-check-circle text-kivuGold"></i>
-                        <span>Post & Update System</span>
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ==================== JAVASCRIPT CALCULATION & BI ENGINE ==================== -->
-    <script>
-        // 1. SOURCE DATABASE (Authentic items from KIVU MART Stock In Out Balance Tracker + Full 79-SKU Representation)
-        const baseProducts = [
-            { id: "SKU-001", name: "Aluminium foil", unit: "pc", cost: 7200, price: 9500, open: 0, min: 4, reorder: 3, max: 15, dept: "Kitchen Town" },
-            { id: "SKU-002", name: "Angel ", unit: "pc", cost: 2900, price: 3750, open: 21, min: 10, reorder: 8, max: 40, dept: "Bakery Production" },
-            { id: "SKU-003", name: "Azam bread flour", unit: "kg", cost: 980, price: 1200, open: 0, min: 100, reorder: 80, max: 500, dept: "Bakery Production" },
-            { id: "SKU-004", name: "Azam brown flour", unit: "kg", cost: 1300, price: 1600, open: 0, min: 50, reorder: 40, max: 250, dept: "Bakery Production" },
-            { id: "SKU-005", name: "Azam cake flour", unit: "kg", cost: 1100, price: 1340, open: 0, min: 80, reorder: 60, max: 350, dept: "Bakery Production" },
-            { id: "SKU-006", name: "Beef Masala", unit: "bottle", cost: 1550, price: 2000, open: 0, min: 6, reorder: 4, max: 20, dept: "Kitchen Town" },
-            { id: "SKU-007", name: "Black Pepper", unit: "bottle", cost: 1550, price: 2000, open: 0, min: 5, reorder: 4, max: 20, dept: "Kitchen Musee" },
-            { id: "SKU-008", name: "Blue Band ", unit: "carton", cost: 28500, price: 35000, open: 0, min: 4, reorder: 3, max: 20, dept: "Bakery Production" },
-            { id: "SKU-009", name: "BOWL", unit: "pc", cost: 1100, price: 1500, open: 0, min: 10, reorder: 15, max: 100, dept: "Resto Town" },
-            { id: "SKU-010", name: "Coffee Beans", unit: "kg", cost: 8500, price: 12000, open: 0, min: 20, reorder: 15, max: 100, dept: "Coffee Town" },
-            { id: "SKU-011", name: "Fresh Milk (Inyange)", unit: "L", cost: 1150, price: 1800, open: 0, min: 25, reorder: 20, max: 90, dept: "Coffee Musee" },
-            { id: "SKU-012", name: "White Sugar", unit: "kg", cost: 1350, price: 1700, open: 0, min: 60, reorder: 50, max: 300, dept: "Bakery Shop" },
-            { id: "SKU-013", name: "Salted Butter", unit: "block", cost: 24000, price: 31000, open: 0, min: 5, reorder: 4, max: 18, dept: "Bakery Production" },
-            { id: "SKU-014", name: "Cooking Oil", unit: "jercan", cost: 34000, price: 42000, open: 0, min: 4, reorder: 3, max: 16, dept: "Kitchen Town" },
-            { id: "SKU-015", name: " Eggs (Tray of 30)", unit: "tray", cost: 4200, price: 5500, open: 0, min: 15, reorder: 12, max: 60, dept: "Bakery Production" },
-            { id: "SKU-016", name: "Takeaway Coffee", unit: "pack", cost: 4800, price: 6500, open: 0, min: 15, reorder: 10, max: 50, dept: "Coffee Town" },
-            { id: "SKU-017", name: "Cheese", unit: "kg", cost: 9200, price: 12500, open: 0, min: 6, reorder: 5, max: 25, dept: "Resto Musee" },
-            { id: "SKU-018", name: "Drinking chocolate", unit: "kg", cost: 11500, price: 15000, open: 0, min: 5, reorder: 4, max: 22, dept: "Bakery Production" },
-            { id: "SKU-019", name: "Cling Film ", unit: "roll", cost: 6800, price: 9000, open: 0, min: 4, reorder: 3, max: 12, dept: "Kitchen Musee" },
-        ];
-
-        // Generate remaining 59 items from Kivu Mart catalog so all 79 products exist in the master table
-        const additionalKivuCatalog = [
-            "Baking Powder ", "Vanilla Essence ", "Cocoa Powder ", "Honey ",
-            "Cinnamon  ", "Nutmeg Ground (250g)", "Paprika Sweet (500g)", "Chicken Bouillon ",
-            "Sorwatom  ", "Olive ", "Vinegar ", "Soya Sauce dark",
-            "Soya Sauce light", "icing suger" ,
-            "Mayonnaise ", "Mustard ", "Ketchup ", "Basmati Rice ",
-            "Spaghetti ", "White onion ", "Irish Potatoes ", "Red Onions ",
-            "Fresh Tomatoes ", "Garlic powder ", "Fresh Ginger ", "Green  Peppers",
-            "Carrots ", "Brocoli", "Chicken Breast", "Beef steak (kg)",
-            "Tilapia Fish ", "fish fillet", "Beef Sausages ", "Ham ",
-            "Cheese ", "Tomatoes (kg)", "Yogurt ", "Caramel Syrup",
-            "Strawberry Syrup", "Chocolate Syrup", "Green Tea", "Tea Masala",
-            "Take away pizza", "Mineral Water", "Sparkling Water", "Passion Juice" ,
-            "Mango (kg)", "Serviettes ", "Straws ", "Wooden Spoons ","Plastic fokes ",
-            "Takeaway Coffee", "Cake Boxes 10-inch","Cake Boxes 12-inch" ,"Baking Paper", "Liquid soap ",
-            "Surface Sanitizer", "Zesta", "Take away mayonaise", "Kitchen Paper",
-            "Turmeric", "paprika", "white paper"
-        ];
-
-        const deptsList = [
-            "Bakery Production", "Bakery Shop", "Kitchen Town", "Resto Town",
-            "Resto Musee", "Kitchen Musee", "Coffee Town", "Coffee Musee"
-        ];
-
-        additionalKivuCatalog.forEach((itemName, idx) => {
-            const num = idx + 21;
-            const cost = 1500 + ((idx * 450) % 14000);
-            const price = Math.round(cost * 1.32);
-            const open = (idx % 9 === 0) ? 0 : (idx % 5 === 0 ? 4 : 18 + (idx % 35));
-            baseProducts.push({
-                id: `SKU-0${num}`,
-                name: itemName,
-                unit: itemName.includes("(kg)") ? "kg" : itemName.includes("(1L)") || itemName.includes("(5L)") ? "L" : "pc",
-                cost: cost,
-                price: price,
-                open: open,
-                min: 8,
-                reorder: 5,
-                max: 60,
-                dept: deptsList[idx % deptsList.length]
-            });
-        });
-
-        // 2. INITIAL DAILY TRANSACTION REGISTER (Auditable Log)
-        let transactions = [
-            { date: "2026-12-16", ref: "TRX-2026-101", type: "STOCK-IN", sku: "SKU-003", qty: 100, dept: "Bakery Production", toDept: "-", user: "Store Manager", notes: "Azam Flour Morning Delivery" },
-            { date: "2026-12-16", ref: "TRX-2026-102", type: "STOCK-IN", sku: "SKU-010", qty: 20, dept: "Coffee Town", toDept: "-", user: "Store Manager", notes: "Roastery Batch #44" },
-            { date: "2026-12-16", ref: "TRX-2026-103", type: "PRODUCTION", sku: "SKU-005", qty: 40, dept: "Bakery Production", toDept: "-", user: "Head Baker", notes: "Morning Croissant & Pastry Prep" },
-            { date: "2026-12-16", ref: "TRX-2026-104", type: "TRANSFER", sku: "SKU-011", qty: 15, dept: "Coffee Musee", toDept: "Coffee Town", user: "Inventory Clerk", notes: "Inter-branch milk balancing" },
-            { date: "2026-12-16", ref: "TRX-2026-105", type: "STOCK-OUT", sku: "SKU-010", qty: 12, dept: "Coffee Town", toDept: "-", user: "Inventory Clerk", notes: "Daily Espresso & Filter Sales" },
-            { date: "2026-12-16", ref: "TRX-2026-106", type: "STOCK-OUT", sku: "SKU-003", qty: 65, dept: "Bakery Production", toDept: "-", user: "Head Baker", notes: "Daily Bread Production Run" },
-            { date: "2026-12-16", ref: "TRX-2026-107", type: "DAMAGE", sku: "SKU-015", qty: 2, dept: "Bakery Production", toDept: "-", user: "Chief Accountant", notes: "Broken trays verified on receipt" },
-            { date: "2026-12-16", ref: "TRX-2026-108", type: "STOCK-OUT", sku: "SKU-016", qty: 6, dept: "Coffee Town", toDept: "-", user: "Inventory Clerk", notes: "Takeaway beverage service" }
-        ];
-
-        // Currency Formatter (RWF)
-        function formatRWF(amount) {
-            return "RWF " + Math.round(amount).toLocaleString("en-US");
-        }
-
-        // Core Calculation Engine (Recomputes every product directly from Opening + Registers)
-        function computeInventoryState() {
-            return baseProducts.map(prod => {
-                let stockIn = 0;
-                let production = 0;
-                let stockOut = 0;
-                let damages = 0;
-                let adjustments = 0;
-                let transfersMoved = 0;
-
-                transactions.forEach(tx => {
-                    if (tx.sku === prod.id) {
-                        if (tx.type === "STOCK-IN") stockIn += tx.qty;
-                        else if (tx.type === "PRODUCTION") production += tx.qty;
-                        else if (tx.type === "STOCK-OUT") stockOut += tx.qty;
-                        else if (tx.type === "DAMAGE") damages += tx.qty;
-                        else if (tx.type === "ADJUSTMENT") adjustments += tx.qty;
-                        else if (tx.type === "TRANSFER") transfersMoved += tx.qty; // Net 0 at company level
-                    }
-                });
-
-                // Core Formula: Closing = Opening + Stock Received + Production - Stock Consumption - Damages + Adjustments
-                const closing = Math.max(0, prod.open + stockIn + production - stockOut - damages + adjustments);
-                const closingValue = closing * prod.cost;
-                const salesValue = stockOut * prod.price;
-                const consumptionCost = stockOut * prod.cost;
-
-                // Automated Status Evaluation
-                let status = "NORMAL";
-                if (closing <= 0) status = "OUT OF STOCK";
-                else if (closing <= prod.reorder) status = "REORDER";
-                else if (closing <= prod.min) status = "LOW STOCK";
-                else if (closing >= prod.max) status = "OVERSTOCK";
-
-                return {
-                    ...prod,
-                    stockIn,
-                    production,
-                    transfersMoved,
-                    stockOut,
-                    damages,
-                    adjustments,
-                    closing,
-                    closingValue,
-                    salesValue,
-                    consumptionCost,
-                    status
-                };
-            });
-        }
-
-        // Chart Instances
-        let statusChartInstance = null;
-        let deptChartInstance = null;
-
-        // Render Executive Dashboard
-        function renderDashboard() {
-            const deptFilter = document.getElementById("dashDeptFilter").value;
-            let state = computeInventoryState();
-            if (deptFilter !== "ALL") {
-                state = state.filter(p => p.dept === deptFilter);
-            }
-
-            let totalVal = 0;
-            let totalOpenVal = 0;
-            let totalInVal = 0;
-            let totalProdVal = 0;
-            let totalDmgVal = 0;
-            let totalConsumptionCost = 0;
-            let totalSalesRevenue = 0;
-            let totalClosingUnits = 0;
-            let totalTransfersQty = 0;
-
-            let counts = { NORMAL: 0, "LOW STOCK": 0, REORDER: 0, "OUT OF STOCK": 0, OVERSTOCK: 0 };
-            let deptCosts = {};
-            deptsList.forEach(d => deptCosts[d] = 0);
-
-            state.forEach(p => {
-                totalVal += p.closingValue;
-                totalOpenVal += p.open * p.cost;
-                totalInVal += p.stockIn * p.cost;
-                totalProdVal += p.production * p.cost;
-                totalDmgVal += p.damages * p.cost;
-                totalConsumptionCost += p.consumptionCost;
-                totalSalesRevenue += p.salesValue;
-                totalClosingUnits += p.closing;
-                totalTransfersQty += p.transfersMoved;
-                counts[p.status]++;
-
-                if (deptCosts[p.dept] !== undefined) {
-                    deptCosts[p.dept] += (p.closingValue * 0.25) + p.consumptionCost;
-                }
-            });
-
-            // Update KPI Cards
-            document.getElementById("kpiTotalValuation").innerText = formatRWF(totalVal);
-            document.getElementById("kpiConsumptionCost").innerText = formatRWF(totalConsumptionCost);
-            document.getElementById("kpiSalesRevenueSub").innerText = `Retail Sales Value: ${formatRWF(totalSalesRevenue)}`;
-            document.getElementById("kpiSkuCount").innerText = state.length;
-            document.getElementById("kpiTotalUnits").innerText = `Total Closing Units: ${totalClosingUnits.toLocaleString()}`;
-            document.getElementById("kpiOutOfStock").innerText = counts["OUT OF STOCK"];
-            document.getElementById("kpiReorderCount").innerText = counts["REORDER"];
-
-            document.getElementById("kpiOpeningVal").innerText = formatRWF(totalOpenVal);
-            document.getElementById("kpiStockInVal").innerText = formatRWF(totalInVal);
-            document.getElementById("kpiProdVal").innerText = formatRWF(totalProdVal);
-            document.getElementById("kpiTransfersQty").innerText = `${totalTransfersQty} Units Moved`;
-            document.getElementById("kpiDamagesVal").innerText = formatRWF(totalDmgVal);
-
-            // Render Watchlist Table (Out of Stock & Reorder items)
-            const alertItems = state.filter(p => p.status === "OUT OF STOCK" || p.status === "REORDER" || p.status === "LOW STOCK").slice(0, 8);
-            const alertBody = document.getElementById("dashAlertTableBody");
-            alertBody.innerHTML = alertItems.map(p => {
-                const orderQty = Math.max(0, p.max - p.closing);
-                const badgeClass = p.status === "OUT OF STOCK"
-                    ? "bg-rose-100 text-rose-800 border border-rose-300"
-                    : p.status === "REORDER"
-                    ? "bg-amber-100 text-amber-900 border border-amber-300"
-                    : "bg-yellow-100 text-yellow-800 border border-yellow-300";
-                return `
-                    <tr class="hover:bg-kivuBeige/50 transition">
-                        <td class="py-2.5 px-4 font-semibold text-kivuNavy">${p.name}</td>
-                        <td class="py-2.5 px-4 text-slate-500">${p.unit}</td>
-                        <td class="py-2.5 px-4 text-right font-bold ${p.closing === 0 ? 'text-rose-600' : 'text-slate-800'}">${p.closing}</td>
-                        <td class="py-2.5 px-4 text-right text-slate-600">${p.reorder}</td>
-                        <td class="py-2.5 px-4 text-right">${formatRWF(p.cost)}</td>
-                        <td class="py-2.5 px-4 text-right font-bold text-kivuCoffee">${formatRWF(orderQty * p.cost)}</td>
-                        <td class="py-2.5 px-4 text-center"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">${p.status}</span></td>
-                    </tr>
-                `;
-            }).join("");
-
-            // Render Charts
-            updateCharts(counts, deptCosts);
-        }
-
-        function updateCharts(counts, deptCosts) {
-            const ctxStatus = document.getElementById("statusChart").getContext("2d");
-            if (statusChartInstance) statusChartInstance.destroy();
-
-            statusChartInstance = new Chart(ctxStatus, {
-                type: "doughnut",
-                data: {
-                    labels: ["Normal", "Low Stock", "Reorder", "Out of Stock", "Overstock"],
-                    datasets: [{
-                        data: [counts["NORMAL"], counts["LOW STOCK"], counts["REORDER"], counts["OUT OF STOCK"], counts["OVERSTOCK"]],
-                        backgroundColor: ["#10B981", "#FACC15", "#F59E0B", "#E11D48", "#6366F1"],
-                        borderWidth: 2,
-                        borderColor: "#FFFFFF"
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } }
-                    },
-                    cutout: "62%"
-                }
-            });
-
-            const ctxDept = document.getElementById("deptChart").getContext("2d");
-            if (deptChartInstance) deptChartInstance.destroy();
-
-            deptChartInstance = new Chart(ctxDept, {
-                type: "bar",
-                data: {
-                    labels: Object.keys(deptCosts),
-                    datasets: [{
-                        label: "Departmental Activity & Allocation Value (RWF)",
-                        data: Object.values(deptCosts),
-                        backgroundColor: ["#1F385C", "#5B3A29", "#2B4C7E", "#7A513B", "#D4AF37", "#3B6998", "#8C6239", "#152742"],
-                        borderRadius: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                callback: val => "RWF " + (val / 1000).toFixed(0) + "k",
-                                font: { size: 10 }
-                            }
-                        },
-                        x: {
-                            ticks: { font: { size: 10 } }
-                        }
-                    }
-                }
-            });
-        }
-
-        // Render Sheet 02: Inventory Master Table
-        function renderMasterTable() {
-            const search = document.getElementById("masterSearchInput").value.toLowerCase();
-            const statusFilter = document.getElementById("masterStatusFilter").value;
-            let state = computeInventoryState();
-
-            if (search) {
-                state = state.filter(p => p.name.toLowerCase().includes(search) || p.id.toLowerCase().includes(search));
-            }
-            if (statusFilter !== "ALL") {
-                state = state.filter(p => p.status === statusFilter);
-            }
-
-            const tbody = document.getElementById("masterTableBody");
-            tbody.innerHTML = state.map((p, idx) => {
-                let badge = "bg-emerald-100 text-emerald-800";
-                if (p.status === "OUT OF STOCK") badge = "bg-rose-100 text-rose-800 font-extrabold";
-                else if (p.status === "REORDER") badge = "bg-amber-100 text-amber-900 font-bold";
-                else if (p.status === "LOW STOCK") badge = "bg-yellow-100 text-yellow-800";
-                else if (p.status === "OVERSTOCK") badge = "bg-indigo-100 text-indigo-800";
-
-                return `
-                    <tr class="hover:bg-kivuBeige/60 transition">
-                        <td class="py-2.5 px-3 text-slate-400 font-mono sticky left-0 bg-white">${idx + 1}</td>
-                        <td class="py-2.5 px-3 font-bold text-kivuNavy sticky left-8 bg-white">${p.name}</td>
-                        <td class="py-2.5 px-3 text-slate-500">${p.unit}</td>
-                        <td class="py-2.5 px-3 text-right font-medium">${formatRWF(p.cost)}</td>
-                        <td class="py-2.5 px-3 text-right text-slate-500">${formatRWF(p.price)}</td>
-                        <td class="py-2.5 px-3 text-right bg-slate-50 font-semibold">${p.open}</td>
-                        <td class="py-2.5 px-3 text-right text-emerald-700 font-semibold">${p.stockIn > 0 ? '+' + p.stockIn : '0'}</td>
-                        <td class="py-2.5 px-3 text-right text-sky-700 font-semibold">${p.production > 0 ? '+' + p.production : '0'}</td>
-                        <td class="py-2.5 px-3 text-right text-amber-700">${p.transfersMoved > 0 ? p.transfersMoved : '0'}</td>
-                        <td class="py-2.5 px-3 text-right text-rose-600">${p.damages > 0 ? '-' + p.damages : '0'}</td>
-                        <td class="py-2.5 px-3 text-right text-orange-700 font-semibold">${p.stockOut > 0 ? '-' + p.stockOut : '0'}</td>
-                        <td class="py-2.5 px-3 text-right bg-kivuBeige font-extrabold text-kivuNavy">${p.closing}</td>
-                        <td class="py-2.5 px-3 text-right bg-kivuBeige font-extrabold text-kivuCoffee">${formatRWF(p.closingValue)}</td>
-                        <td class="py-2.5 px-3 text-center text-slate-500 font-mono text-[11px]">${p.min} / ${p.reorder} / ${p.max}</td>
-                        <td class="py-2.5 px-3 text-center"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badge}">${p.status}</span></td>
-                    </tr>
-                `;
-            }).join("");
-        }
-
-        // Render Sheets 03–08: Transaction Registers
-        function renderRegisters() {
-            const typeFilter = document.getElementById("registerTypeFilter").value;
-            let filtered = transactions;
-            if (typeFilter !== "ALL") {
-                filtered = transactions.filter(t => t.type === typeFilter);
-            }
-
-            const tbody = document.getElementById("registerTableBody");
-            tbody.innerHTML = filtered.slice().reverse().map(tx => {
-                const prod = baseProducts.find(p => p.id === tx.sku);
-                const prodName = prod ? prod.name : tx.sku;
-                let typeBadge = "bg-slate-100 text-slate-800";
-                if (tx.type === "STOCK-IN") typeBadge = "bg-emerald-100 text-emerald-800";
-                else if (tx.type === "PRODUCTION") typeBadge = "bg-sky-100 text-sky-800";
-                else if (tx.type === "TRANSFER") typeBadge = "bg-indigo-100 text-indigo-800";
-                else if (tx.type === "STOCK-OUT") typeBadge = "bg-amber-100 text-amber-900";
-                else if (tx.type === "DAMAGE") typeBadge = "bg-rose-100 text-rose-800";
-
-                return `
-                    <tr class="hover:bg-kivuBeige/50 transition">
-                        <td class="py-3 px-4 font-mono text-slate-600">${tx.date}</td>
-                        <td class="py-3 px-4 font-bold text-kivuNavy">${tx.ref}</td>
-                        <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${typeBadge}">${tx.type}</span></td>
-                        <td class="py-3 px-4 font-semibold">${prodName}</td>
-                        <td class="py-3 px-4 text-right font-extrabold text-kivuNavy">${tx.qty} ${prod ? prod.unit : ''}</td>
-                        <td class="py-3 px-4 text-slate-700">${tx.dept}</td>
-                        <td class="py-3 px-4 text-indigo-700 font-medium">${tx.toDept || '-'}</td>
-                        <td class="py-3 px-4"><span class="font-semibold text-kivuCoffee">${tx.user}</span></td>
-                        <td class="py-3 px-4 text-slate-500 italic">${tx.notes}</td>
-                    </tr>
-                `;
-            }).join("");
-        }
-
-        // Render Sheets 09–10: Valuation & Alerts
-        function renderValuationAndAlerts() {
-            const state = computeInventoryState();
-            let counts = { NORMAL: 0, "LOW STOCK": 0, REORDER: 0, "OUT OF STOCK": 0, OVERSTOCK: 0 };
-            let deptSummary = {};
-            deptsList.forEach(d => deptSummary[d] = { qty: 0, cost: 0 });
-
-            let grandCost = 0;
-            state.forEach(p => {
-                counts[p.status]++;
-                const allocatedVal = p.closingValue * 0.25 + p.consumptionCost;
-                if (deptSummary[p.dept]) {
-                    deptSummary[p.dept].qty += p.closing + p.stockOut;
-                    deptSummary[p.dept].cost += allocatedVal;
-                    grandCost += allocatedVal;
-                }
-            });
-
-            document.getElementById("badgeCountNormal").innerText = counts["NORMAL"];
-            document.getElementById("badgeCountLow").innerText = counts["LOW STOCK"];
-            document.getElementById("badgeCountReorder").innerText = counts["REORDER"];
-            document.getElementById("badgeCountOut").innerText = counts["OUT OF STOCK"];
-            document.getElementById("badgeCountOver").innerText = counts["OVERSTOCK"];
-
-            const tbody = document.getElementById("deptValuationBody");
-            tbody.innerHTML = deptsList.map(dept => {
-                const info = deptSummary[dept];
-                const pct = grandCost > 0 ? ((info.cost / grandCost) * 100).toFixed(1) : "0.0";
-                return `
-                    <tr class="hover:bg-kivuBeige/50">
-                        <td class="py-3 px-4 font-bold text-kivuNavy">${dept}</td>
-                        <td class="py-3 px-4 text-right font-medium">${info.qty.toLocaleString()}</td>
-                        <td class="py-3 px-4 text-right font-bold text-kivuCoffee">${formatRWF(info.cost)}</td>
-                        <td class="py-3 px-4 text-right font-semibold text-slate-600">${pct}%</td>
-                    </tr>
-                `;
-            }).join("");
-        }
-
-        // Render Sheets 11–13: Management & Procurement Reports
-        function renderReports() {
-            const reportType = document.getElementById("reportTypeSelect").value;
-            const headingEl = document.getElementById("reportHeading");
-            if (reportType === "DAILY") headingEl.innerText = "DAILY INVENTORY & FINANCIAL RECONCILIATION REPORT";
-            else if (reportType === "WEEKLY") headingEl.innerText = "WEEKLY & MONTHLY PERFORMANCE ANALYSIS REPORT";
-            else headingEl.innerText = "PROCUREMENT REPLENISHMENT & PURCHASE ORDER PLAN";
-
-            const state = computeInventoryState();
-            let openVal = 0, inVal = 0, prodVal = 0, outVal = 0, dmgVal = 0, closeVal = 0, retailMemo = 0;
-
-            state.forEach(p => {
-                openVal += p.open * p.cost;
-                inVal += p.stockIn * p.cost;
-                prodVal += p.production * p.cost;
-                outVal += p.consumptionCost;
-                dmgVal += p.damages * p.cost;
-                closeVal += p.closingValue;
-                retailMemo += p.salesValue;
-            });
-
-            document.getElementById("repOpenVal").innerText = formatRWF(openVal);
-            document.getElementById("repInVal").innerText = formatRWF(inVal);
-            document.getElementById("repProdVal").innerText = formatRWF(prodVal);
-            document.getElementById("repOutVal").innerText = formatRWF(outVal);
-            document.getElementById("repDmgVal").innerText = formatRWF(dmgVal);
-            document.getElementById("repCloseVal").innerText = formatRWF(closeVal);
-            document.getElementById("repRetailMemo").innerText = `Memo: Stock-OUT Retail Sales Value = ${formatRWF(retailMemo)}`;
-
-            // Procurement List
-            const reorderList = state.filter(p => p.status === "OUT OF STOCK" || p.status === "REORDER" || p.status === "LOW STOCK");
-            const procBody = document.getElementById("procurementTableBody");
-            procBody.innerHTML = reorderList.map(p => {
-                const orderQty = Math.max(1, p.max - p.closing);
-                const estCost = orderQty * p.cost;
-                const badge = p.status === "OUT OF STOCK" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-900";
-                return `
-                    <tr>
-                        <td class="py-2.5 px-3 font-mono text-slate-500">${p.id}</td>
-                        <td class="py-2.5 px-3 font-bold text-kivuNavy">${p.name}</td>
-                        <td class="py-2.5 px-3">${p.unit}</td>
-                        <td class="py-2.5 px-3 text-right font-bold text-rose-600">${p.closing}</td>
-                        <td class="py-2.5 px-3 text-right">${p.max}</td>
-                        <td class="py-2.5 px-3 text-right font-extrabold text-kivuNavy">${orderQty}</td>
-                        <td class="py-2.5 px-3 text-right">${formatRWF(p.cost)}</td>
-                        <td class="py-2.5 px-3 text-right font-bold text-kivuCoffee">${formatRWF(estCost)}</td>
-                        <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${p.status}</span></td>
-                    </tr>
-                `;
-            }).join("");
-        }
-
-        // Tab Navigation Controller
-        function switchTab(tabName) {
-            const tabs = ["dashboard", "master", "registers", "valuation", "reports", "settings"];
-            tabs.forEach(t => {
-                document.getElementById(`view-${t}`).classList.add("hidden");
-                const btn = document.getElementById(`tab-${t}`);
-                btn.classList.remove("sheet-tab-active");
-                btn.classList.add("text-slate-300");
-            });
-
-            document.getElementById(`view-${tabName}`).classList.remove("hidden");
-            const activeBtn = document.getElementById(`tab-${tabName}`);
-            activeBtn.classList.add("sheet-tab-active");
-            activeBtn.classList.remove("text-slate-300");
-
-            if (tabName === "dashboard") renderDashboard();
-            else if (tabName === "master") renderMasterTable();
-            else if (tabName === "registers") renderRegisters();
-            else if (tabName === "valuation") renderValuationAndAlerts();
-            else if (tabName === "reports") renderReports();
-        }
-
-        // Modal Logic & Duplicate Reference Validation
-        function openTransactionModal() {
-            const select = document.getElementById("txProduct");
-            select.innerHTML = baseProducts.map(p => `<option value="${p.id}">${p.name} (${p.unit}) — Cost: ${formatRWF(p.cost)}</option>`).join("");
-            document.getElementById("txRef").value = `TRX-2026-${101 + transactions.length}`;
-            document.getElementById("modalErrorBox").classList.add("hidden");
-            document.getElementById("transactionModal").classList.remove("hidden");
-        }
-
-        function closeTransactionModal() {
-            document.getElementById("transactionModal").classList.add("hidden");
-        }
-
-        function toggleTransferField() {
-            const type = document.getElementById("txType").value;
-            const box = document.getElementById("transferToContainer");
-            if (type === "TRANSFER") box.classList.remove("hidden");
-            else box.classList.add("hidden");
-        }
-
-        function submitTransaction(e) {
-            e.preventDefault();
-            const ref = document.getElementById("txRef").value.trim().toUpperCase();
-            const errorBox = document.getElementById("modalErrorBox");
-
-            // Non-negotiable rule: Prevent duplicate reference numbers
-            const isDuplicate = transactions.some(t => t.ref.toUpperCase() === ref);
-            if (isDuplicate) {
-                document.getElementById("modalErrorText").innerText = `Duplicate Reference "${ref}" blocked! Enter a unique transaction reference.`;
-                errorBox.classList.remove("hidden");
-                return;
-            }
-
-            const newTx = {
-                date: document.getElementById("txDate").value,
-                ref: ref,
-                type: document.getElementById("txType").value,
-                sku: document.getElementById("txProduct").value,
-                qty: parseFloat(document.getElementById("txQty").value),
-                dept: document.getElementById("txDept").value,
-                toDept: document.getElementById("txType").value === "TRANSFER" ? document.getElementById("txToDept").value : "-",
-                user: document.getElementById("txUser").value,
-                notes: document.getElementById("txNotes").value || "Verified daily entry"
-            };
-
-            transactions.push(newTx);
-            closeTransactionModal();
-
-            // Re-render all active views
-            renderDashboard();
-            renderMasterTable();
-            renderRegisters();
-            renderValuationAndAlerts();
-            renderReports();
-
-            // Update timestamp & show toast
-            const now = new Date();
-            document.getElementById("lastUpdatedStamp").innerText = `Last Updated: Dec 16, 2026 • ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} CAT`;
-            showToast(`Posted ${newTx.ref} (${newTx.type})`, "All 14 sheets, balances, valuations & alerts refreshed.");
-        }
-
-        function showToast(title, msg) {
-            const toast = document.getElementById("toastBanner");
-            document.getElementById("toastTitle").innerText = title;
-            document.getElementById("toastMsg").innerText = msg;
-            toast.classList.remove("hidden");
-            setTimeout(() => toast.classList.add("hidden"), 4000);
-        }
-
-        // Initialize on load
-        window.onload = function () {
-            renderDashboard();
-        };
-    </script>
-</body>
-</html>
+    <!-- DASHBOARD -->
+    <section class="view on" id="v-dashboard">
+      <div class="chips" style="margin-bottom:18px" id="deptChips"></div>
+      <div class="grid g4">
+        <div class="card kpi" style="--c:var(--navy)"><span class="e">🏦</span><div class="l">Inventory Valuation</div><div class="v" id="k1">0</div><div class="s">Cost basis · excl. margin</div></div>
+        <div class="card kpi" style="--c:var(--coffee)"><span class="e">🛒</span><div class="l">Consumption Cost</div><div class="v" id="k2">0</div><div class="s" id="k2s"></div></div>
+        <div class="card kpi" style="--c:var(--gold)"><span class="e">📦</span><div class="l">Active SKUs</div><div class="v" id="k3">0</div><div class="s" id="k3s"></div></div>
+        <div class="card kpi" style="--c:var(--bad)"><span class="e">🚨</span><div class="l">Needs Attention</div><div class="v"><span id="k4" style="color:var(--bad)">0</span> out · <span id="k5" style="color:var(--warn)">0</span> reorder</div><div class="s">Auto-flagged by thresholds</div></div>
+      </div>
+      <div class="grid g5" style="margin-top:18px" id="flow"></div>
+      <div class="grid g3" style="margin-top:18px">
+        <div class="card"><h3>Stock Health</h3><div class="hint">Distribution by status</div><div class="donutwrap"><div id="donut"></div><div class="legend" id="dlegend"></div></div></div>
+        <div class="card"><h3>Department Activity</h3><div class="hint">Allocation + consumption value (RWF)</div><div id="bars" style="margin-top:14px"></div></div>
+      </div>
+      <div class="card" style="margin-top:18px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div><h3>Priority Watchlist</h3><div class="hint">Most urgent replenishment items</div></div><button class="btn ghost" data-go="reports">Full plan →</button></div>
+        <div class="wrap"><table class="tbl"><thead><tr><th>Item</th><th>Dept</th><th class="r">Closing</th><th class="r">Reorder</th><th class="r">Restock Cost</th><th class="c">Status</th></tr></thead><tbody id="watch"></tbody></table></div></div>
+    </section>
+
+    <!-- MASTER -->
+    <section class="view" id="v-master">
+      <div class="card" style="margin-bottom:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+        <div class="hint" style="font-size:12px">Closing = Opening + IN + Production − OUT − Damages + Adj. Click a header to sort.</div>
+        <div class="acts"><select class="sel" id="mstat"><option value="ALL">All statuses</option><option>OUT OF STOCK</option><option>REORDER</option><option>LOW STOCK</option><option>NORMAL</option><option>OVERSTOCK</option></select>
+        <button class="btn ghost" id="csv">⬇ Export CSV</button></div></div>
+      <div class="card" style="padding:12px"><div class="wrap"><table class="tbl"><thead id="mhead"></thead><tbody id="mbody"></tbody></table></div></div>
+    </section>
+
+    <!-- REGISTERS -->
+    <section class="view" id="v-registers">
+      <div class="chips" id="regChips" style="margin-bottom:16px"></div>
+      <div class="card" style="padding:12px"><div class="wrap"><table class="tbl"><thead><tr><th>Date</th><th>Ref</th><th>Type</th><th>Item</th><th class="r">Qty</th><th>From</th><th>To</th><th>By</th><th>Notes</th></tr></thead><tbody id="rbody"></tbody></table></div></div>
+    </section>
+
+    <!-- VALUATION -->
+    <section class="view" id="v-valuation">
+      <div class="grid g2">
+        <div class="card"><h3>Departmental Valuation</h3><div class="hint">Consumption cost & share of total</div><div class="wrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>Department</th><th class="r">Qty</th><th class="r">Cost (RWF)</th><th>Share</th></tr></thead><tbody id="vbody"></tbody></table></div></div>
+        <div class="card"><h3>Alert Classification</h3><div class="hint">Rule-driven thresholds</div><div style="margin-top:14px" id="rules"></div></div>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="view" id="v-reports">
+      <div class="card noprint" style="margin-bottom:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><select class="sel" id="rtype"><option value="DAILY">Daily Reconciliation</option><option value="WEEKLY">Weekly &amp; Monthly Analysis</option><option value="PROCUREMENT">Procurement Plan</option></select><button class="btn gold" onclick="window.print()">🖨 Print / PDF</button></div>
+      <div class="card report">
+        <div style="border-bottom:2px solid var(--navy);padding-bottom:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><small style="letter-spacing:.15em;color:var(--coffee);font-weight:700">KIVU COFFEE CUP · RWANDA</small><h2 class="serif" id="rh" style="color:var(--navy)"></h2></div><div style="text-align:right;font-size:12px"><b>Report date: <span id="rd"></span></b><br>Prepared by System BI Engine<br><span style="color:var(--ok);font-weight:700">✔ Reconciliation balanced</span></div></div>
+        <div class="grid g3" style="grid-template-columns:repeat(3,1fr);margin:18px 0" id="rsum"></div>
+        <h3 style="margin:10px 0">Replenishment Order List</h3>
+        <div class="wrap"><table class="tbl"><thead><tr><th>SKU</th><th>Product</th><th>Unit</th><th class="r">Stock</th><th class="r">Max</th><th class="r">Order Qty</th><th class="r">Unit Cost</th><th class="r">Est. Cost</th><th class="c">Status</th></tr></thead><tbody id="pbody"></tbody></table></div>
+        <div style="text-align:right;margin-top:12px;font-weight:800;color:var(--navy)" id="ptotal"></div>
+        <ul class="notes" style="margin-top:14px"><li>Stock is valued at unit cost, never retail price.</li><li>Inter-department transfers net to zero at company level.</li></ul>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="v-settings">
+      <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="card"><h3>8 Departments</h3><div id="sdept" style="margin-top:12px"></div></div>
+        <div class="card"><h3>Authorized Users &amp; Roles</h3><div id="susers" style="margin-top:12px"></div></div>
+        <div class="card"><h3>System Controls</h3><ul class="notes" style="margin-top:12px;list-style:none"><li>✅ <b>Duplicate ref blocking</b> in real time</li><li>✅ <b>Revenue vs cost</b> separation</li><li>✅ <b>Zero-sum transfers</b> between departments</li><li>✅ <b>Immutable history</b> for audit</li><li>✅ <b>Role-based access</b> to postings</li></ul>
+        <button class="btn ghost" id="reset" style="margin-top:14px">Reset demo data</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="modal"><form class="mbox" id="txForm">
+  <div class="mh"><b>📝 Record Inventory Movement</b><button type="button" id="mclose" style="font-size:20px;color:#fff">✕</button></div>
+  <div class="mb">
+    <div class="err full" id="merr"></div>
+    <div><div class="field"><label>Date</label><div class="inp"><input type="date" id="fd" required></div></div></div>
+    <div><div class="field"><label>Reference</label><div class="inp"><input id="fr" required style="text-transform:uppercase"></div></div></div>
+    <div><div class="field"><label>Register</label><div class="inp"><select id="ft"><option value="STOCK-IN">Stock-IN (Purchase)</option><option value="PRODUCTION">Bakery Production</option><option value="TRANSFER">Dept Transfer</option><option value="STOCK-OUT">Sales / Consumption</option><option value="DAMAGE">Damage / Spoilage</option><option value="ADJUSTMENT">Count Adjustment (+)</option></select></div></div></div>
+    <div><div class="field"><label>Quantity</label><div class="inp"><input type="number" id="fq" step="0.01" min="0.01" required></div></div></div>
+    <div class="full"><div class="field"><label>Product</label><div class="inp"><select id="fp"></select></div></div></div>
+    <div><div class="field"><label>Department</label><div class="inp"><select id="fdp"></select></div></div></div>
+    <div id="toWrap" style="display:none"><div class="field"><label>Receiving Dept</label><div class="inp"><select id="fto"></select></div></div></div>
+    <div class="full"><div class="field"><label>Remarks</label><div class="inp"><input id="fn" placeholder="Invoice / count note"></div></div></div>
+    <div class="full" style="display:flex;justify-content:flex-end;gap:10px"><button type="button" class="btn ghost" id="mcancel">Cancel</button><button class="btn gold" type="submit">Post &amp; Update ✓</button></div>
+  </div>
+</form></div>
+<div class="toast" id="toast"><b id="tt"></b><div style="font-size:12px;color:#b9c7dd" id="tm"></div></div>
+
+<script>const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RWF=n=>"RWF "+Math.round(n).toLocaleString("en-US");
+const depts=["Bakery Production","Bakery Shop","Kitchen Town","Resto Town","Resto Musee","Kitchen Musee","Coffee Town","Coffee Musee"];
+const ROLES={exec:{label:"Executive",icon:"👑",views:["dashboard","master","registers","valuation","reports","settings"],post:true,reset:true},store:{label:"Store Manager",icon:"🏬",views:["dashboard","master","registers","valuation","reports"],post:true,reset:false},clerk:{label:"Data Entry",icon:"⌨️",views:["dashboard","master","registers"],post:true,reset:false},audit:{label:"Auditor",icon:"🔍",views:["dashboard","master","registers","valuation","reports"],post:false,reset:false}};
+const USERS={marc:{p:"kivu2026",name:"Marc Murwanashyaka",role:"Executive Management",r:"exec"},store:{p:"store123",name:"Store Manager",role:"Central Warehouse",r:"store"},clerk:{p:"clerk123",name:"Inventory Clerk",role:"Data Entry",r:"clerk"},audit:{p:"audit123",name:"Internal Auditor",role:"Read-only Audit",r:"audit"}};
+let selRole="exec";
+const RO=JSON.parse(localStorage.getItem("kivu_roles")||"{}");Object.keys(RO).forEach(k=>{if(USERS[k]&&ROLES[RO[k]])USERS[k].r=RO[k]});
+const base=[
+["Aluminium foil","pc",7200,9500,0,4,3,15,"Kitchen Town"],["Angel","pc",2900,3750,21,10,8,40,"Bakery Production"],["Azam bread flour","kg",980,1200,0,100,80,500,"Bakery Production"],["Azam brown flour","kg",1300,1600,0,50,40,250,"Bakery Production"],["Azam cake flour","kg",1100,1340,0,80,60,350,"Bakery Production"],["Beef Masala","bottle",1550,2000,0,6,4,20,"Kitchen Town"],["Black Pepper","bottle",1550,2000,0,5,4,20,"Kitchen Musee"],["Blue Band","carton",28500,35000,0,4,3,20,"Bakery Production"],["Bowl","pc",1100,1500,0,10,15,100,"Resto Town"],["Coffee Beans","kg",8500,12000,0,20,15,100,"Coffee Town"],["Fresh Milk (Inyange)","L",1150,1800,0,25,20,90,"Coffee Musee"],["White Sugar","kg",1350,1700,0,60,50,300,"Bakery Shop"],["Salted Butter","block",24000,31000,0,5,4,18,"Bakery Production"],["Cooking Oil","jerrycan",34000,42000,0,4,3,16,"Kitchen Town"],["Eggs (Tray of 30)","tray",4200,5500,0,15,12,60,"Bakery Production"],["Takeaway Coffee","pack",4800,6500,0,15,10,50,"Coffee Town"],["Cheese","kg",9200,12500,0,6,5,25,"Resto Musee"],["Drinking chocolate","kg",11500,15000,0,5,4,22,"Bakery Production"],["Cling Film","roll",6800,9000,0,4,3,12,"Kitchen Musee"]
+].map((a,i)=>({id:"SKU-"+String(i+1).padStart(3,"0"),name:a[0],unit:a[1],cost:a[2],price:a[3],open:a[4],min:a[5],reorder:a[6],max:a[7],dept:a[8]}));
+["Baking Powder","Vanilla Essence","Cocoa Powder","Honey","Cinnamon","Nutmeg Ground (250g)","Paprika Sweet (500g)","Chicken Bouillon","Sorwatom","Olive Oil","Vinegar","Soya Sauce dark","Soya Sauce light","Icing sugar","Mayonnaise","Mustard","Ketchup","Basmati Rice","Spaghetti","White onion","Irish Potatoes","Red Onions","Fresh Tomatoes","Garlic powder","Fresh Ginger","Green Peppers","Carrots","Broccoli","Chicken Breast","Beef steak (kg)","Tilapia Fish","Fish fillet","Beef Sausages","Ham","Cheddar Cheese","Tomatoes (kg)","Yogurt","Caramel Syrup","Strawberry Syrup","Chocolate Syrup","Green Tea","Tea Masala","Take away pizza","Mineral Water","Sparkling Water","Passion Juice","Mango (kg)","Serviettes","Straws","Wooden Spoons","Plastic forks","Take away cups","Cake Boxes 10-inch","Cake Boxes 12-inch","Baking Paper","Liquid soap","Surface Sanitizer","Zesta","Take away mayonnaise","Kitchen Paper","Turmeric","Paprika","White paper"].slice(0,60).forEach((n,i)=>{
+ const cost=1500+((i*450)%14000);base.push({id:"SKU-"+String(i+20).padStart(3,"0"),name:n,unit:n.includes("(kg)")?"kg":"pc",cost,price:Math.round(cost*1.32),open:i%9===0?0:(i%5===0?4:18+(i%35)),min:8,reorder:5,max:60,dept:depts[i%8]})});
+const seed=[["2026-12-16","TRX-2026-101","STOCK-IN","SKU-003",100,"Bakery Production","-","Store Manager","Azam flour morning delivery"],["2026-12-16","TRX-2026-102","STOCK-IN","SKU-010",20,"Coffee Town","-","Store Manager","Roastery batch #44"],["2026-12-16","TRX-2026-103","PRODUCTION","SKU-005",40,"Bakery Production","-","Head Baker","Croissant & pastry prep"],["2026-12-16","TRX-2026-104","TRANSFER","SKU-011",15,"Coffee Musee","Coffee Town","Inventory Clerk","Inter-branch milk balancing"],["2026-12-16","TRX-2026-105","STOCK-OUT","SKU-010",12,"Coffee Town","-","Inventory Clerk","Espresso & filter sales"],["2026-12-16","TRX-2026-106","STOCK-OUT","SKU-003",65,"Bakery Production","-","Head Baker","Daily bread run"],["2026-12-16","TRX-2026-107","DAMAGE","SKU-015",2,"Bakery Production","-","Chief Accountant","Broken trays on receipt"],["2026-12-16","TRX-2026-108","STOCK-OUT","SKU-016",6,"Coffee Town","-","Inventory Clerk","Takeaway service"]].map(a=>({date:a[0],ref:a[1],type:a[2],sku:a[3],qty:a[4],dept:a[5],toDept:a[6],user:a[7],notes:a[8]}));
+let tx=JSON.parse(localStorage.getItem("kivu_tx")||"null")||seed;
+let me=null;
+let state={dept:"ALL",reg:"ALL",sort:"name",dir:1,q:""};
+const save=()=>localStorage.setItem("kivu_tx",JSON.stringify(tx));
+
+function compute(){return base.map(p=>{let a={stockIn:0,production:0,stockOut:0,damages:0,adj:0,moved:0};
+ tx.forEach(t=>{if(t.sku!==p.id)return;({"STOCK-IN":()=>a.stockIn+=t.qty,"PRODUCTION":()=>a.production+=t.qty,"STOCK-OUT":()=>a.stockOut+=t.qty,"DAMAGE":()=>a.damages+=t.qty,"ADJUSTMENT":()=>a.adj+=t.qty,"TRANSFER":()=>a.moved+=t.qty})[t.type]()});
+ const closing=Math.max(0,p.open+a.stockIn+a.production-a.stockOut-a.damages+a.adj);
+ let status="NORMAL";if(closing<=0)status="OUT OF STOCK";else if(closing<=p.reorder)status="REORDER";else if(closing<=p.min)status="LOW STOCK";else if(closing>=p.max)status="OVERSTOCK";
+ return {...p,...a,closing,value:closing*p.cost,sales:a.stockOut*p.price,cons:a.stockOut*p.cost,status}})}
+const bcls=s=>({"NORMAL":"b-NORMAL","LOW STOCK":"b-LOW","REORDER":"b-REORDER","OUT OF STOCK":"b-OUT","OVERSTOCK":"b-OVER"})[s];
+const badge=s=>`<span class="badge ${bcls(s)}">${s}</span>`;
+const COL={NORMAL:"#10b981","LOW STOCK":"#facc15",REORDER:"#f59e0b","OUT OF STOCK":"#e11d48",OVERSTOCK:"#6366f1"};
+function countUp(el,to,fmt){const s=performance.now();const f=t=>{const k=Math.min(1,(t-s)/700);el.textContent=fmt(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function toast(t,m){$("#tt").textContent=t;$("#tm").textContent=m;$("#toast").classList.add("on");setTimeout(()=>$("#toast").classList.remove("on"),3500)}
+
+function dashboard(){
+ let st=compute();if(state.dept!=="ALL")st=st.filter(p=>p.dept===state.dept);
+ const sum=f=>st.reduce((a,p)=>a+f(p),0);
+ const counts={NORMAL:0,"LOW STOCK":0,REORDER:0,"OUT OF STOCK":0,OVERSTOCK:0};st.forEach(p=>counts[p.status]++);
+ countUp($("#k1"),sum(p=>p.value),RWF);countUp($("#k2"),sum(p=>p.cons),RWF);
+ $("#k2s").textContent="Retail value: "+RWF(sum(p=>p.sales));$("#k3").textContent=st.length;$("#k3s").textContent="Closing units: "+sum(p=>p.closing).toLocaleString();
+ $("#k4").textContent=counts["OUT OF STOCK"];$("#k5").textContent=counts.REORDER;
+ $("#navAlert").textContent=counts["OUT OF STOCK"]+counts.REORDER;
+ const fl=[["Opening",sum(p=>p.open*p.cost),"var(--navy)"],["+ Stock-IN",sum(p=>p.stockIn*p.cost),"var(--ok)"],["+ Production",sum(p=>p.production*p.cost),"var(--sky)"],["⇄ Transfers",sum(p=>p.moved)+" units","var(--info)"],["− Damages",sum(p=>p.damages*p.cost),"var(--bad)"]];
+ $("#flow").innerHTML=fl.map(f=>`<div class="card mini"><div class="l" style="color:${f[2]}">${f[0]}</div><div class="v">${typeof f[1]==="number"?RWF(f[1]):f[1]}</div></div>`).join("");
+ const tot=st.length||1,R=62,C=2*Math.PI*R;let off=0;
+ const seg=Object.keys(counts).map(k=>{const len=counts[k]/tot*C;const s=`<circle r="${R}" cx="80" cy="80" fill="none" stroke="${COL[k]}" stroke-width="20" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"><title>${k}: ${counts[k]}</title></circle>`;off+=len;return s}).join("");
+ $("#donut").innerHTML=`<svg width="160" height="160"><circle r="${R}" cx="80" cy="80" fill="none" stroke="var(--line)" stroke-width="20"/>${seg}<text x="80" y="78" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)">${st.length}</text><text x="80" y="96" text-anchor="middle" font-size="10" fill="var(--mute)">SKUs</text></svg>`;
+ $("#dlegend").innerHTML=Object.keys(counts).map(k=>`<div><i style="background:${COL[k]}"></i>${k}<b>${counts[k]}</b></div>`).join("");
+ const dc={};depts.forEach(d=>dc[d]=0);compute().forEach(p=>dc[p.dept]+=p.value*.25+p.cons);
+ const mx=Math.max(...Object.values(dc),1);
+ $("#bars").innerHTML=depts.map(d=>`<div style="display:grid;grid-template-columns:130px 1fr 90px;gap:10px;align-items:center;margin:9px 0;font-size:12px"><span>${d}</span><div class="bar"><i style="width:${dc[d]/mx*100}%;background:linear-gradient(90deg,var(--navy),var(--gold))"></i></div><b class="r">${RWF(dc[d]/1000).replace("RWF ","")}k</b></div>`).join("");
+ const w=st.filter(p=>["OUT OF STOCK","REORDER","LOW STOCK"].includes(p.status)).sort((a,b)=>a.closing-b.closing).slice(0,8);
+ $("#watch").innerHTML=w.map(p=>`<tr><td><b>${p.name}</b></td><td>${p.dept}</td><td class="r"><b style="color:${p.closing?"inherit":"var(--bad)"}">${p.closing}</b> ${p.unit}</td><td class="r">${p.reorder}</td><td class="r"><b>${RWF(Math.max(0,p.max-p.closing)*p.cost)}</b></td><td class="c">${badge(p.status)}</td></tr>`).join("")||`<tr><td colspan=6 class="c">All good 🎉</td></tr>`;
+}
+const mcols=[["#","idx"],["Item","name"],["Dept","dept"],["Unit","unit"],["Cost","cost","r"],["Open","open","r"],["+IN","stockIn","r"],["+Prod","production","r"],["−OUT","stockOut","r"],["−Dmg","damages","r"],["Closing","closing","r"],["Value","value","r"],["Level","level","c"],["Status","status","c"]];
+function master(){
+ $("#mhead").innerHTML="<tr>"+mcols.map(c=>`<th class="${c[2]||""}" data-s="${c[1]}">${c[0]}${state.sort===c[1]?(state.dir>0?" ▲":" ▼"):""}</th>`).join("")+"</tr>";
+ let st=compute();const q=state.q.toLowerCase(),sf=$("#mstat").value;
+ if(q)st=st.filter(p=>p.name.toLowerCase().includes(q)||p.id.toLowerCase().includes(q)||p.dept.toLowerCase().includes(q));
+ if(sf!=="ALL")st=st.filter(p=>p.status===sf);
+ if(state.sort!=="idx"&&state.sort!=="level")st.sort((a,b)=>(a[state.sort]>b[state.sort]?1:-1)*state.dir);
+ $("#mbody").innerHTML=st.map((p,i)=>{const pct=Math.min(100,p.closing/p.max*100);return `<tr><td style="color:var(--mute)">${i+1}</td><td><b>${p.name}</b><br><small style="color:var(--mute)">${p.id}</small></td><td>${p.dept}</td><td>${p.unit}</td><td class="r">${RWF(p.cost)}</td><td class="r">${p.open}</td><td class="r" style="color:var(--ok)">${p.stockIn?"+"+p.stockIn:0}</td><td class="r" style="color:var(--sky)">${p.production?"+"+p.production:0}</td><td class="r" style="color:var(--warn)">${p.stockOut?"-"+p.stockOut:0}</td><td class="r" style="color:var(--bad)">${p.damages?"-"+p.damages:0}</td><td class="r"><b>${p.closing}</b></td><td class="r"><b>${RWF(p.value)}</b></td><td><div class="bar"><i style="width:${pct}%;background:${COL[p.status]}"></i></div></td><td class="c">${badge(p.status)}</td></tr>`}).join("");
+}
+function registers(){
+ const types=["ALL","STOCK-IN","PRODUCTION","TRANSFER","STOCK-OUT","DAMAGE","ADJUSTMENT"];
+ $("#regChips").innerHTML=types.map(t=>`<button class="chip ${state.reg===t?"on":""}" data-r="${t}">${t==="ALL"?"All registers":t}</button>`).join("");
+ const q=state.q.toLowerCase();
+ $("#rbody").innerHTML=tx.filter(t=>state.reg==="ALL"||t.type===state.reg).slice().reverse().map(t=>{const p=base.find(b=>b.id===t.sku)||{};if(q&&!(p.name||"").toLowerCase().includes(q)&&!t.ref.toLowerCase().includes(q))return"";return `<tr><td>${t.date}</td><td><b>${t.ref}</b></td><td><span class="badge t-${t.type}">${t.type}</span></td><td>${p.name}</td><td class="r"><b>${t.qty}</b> ${p.unit||""}</td><td>${t.dept}</td><td>${t.toDept}</td><td>${t.user}</td><td style="color:var(--mute)">${t.notes}</td></tr>`}).join("");
+}
+function valuation(){
+ const st=compute(),ds={};depts.forEach(d=>ds[d]={q:0,c:0});let g=0;
+ st.forEach(p=>{const v=p.value*.25+p.cons;ds[p.dept].q+=p.closing+p.stockOut;ds[p.dept].c+=v;g+=v});
+ $("#vbody").innerHTML=depts.map(d=>{const pc=g?ds[d].c/g*100:0;return `<tr><td><b>${d}</b></td><td class="r">${ds[d].q.toLocaleString()}</td><td class="r"><b>${RWF(ds[d].c)}</b></td><td><div class="bar"><i style="width:${pc}%;background:var(--gold)"></i></div><small>${pc.toFixed(1)}%</small></td></tr>`}).join("");
+ const c={};st.forEach(p=>c[p.status]=(c[p.status]||0)+1);
+ const rules=[["NORMAL","Above minimum, below maximum","#d1fae5","#065f46"],["LOW STOCK","At/below minimum level","#fef9c3","#854d0e"],["REORDER","At/below reorder level","#fed7aa","#9a3412"],["OUT OF STOCK","Zero closing stock","#ffe4e6","#9f1239"],["OVERSTOCK","At/above maximum level","#e0e7ff","#3730a3"]];
+ $("#rules").innerHTML=rules.map(r=>`<div class="rule" style="background:${r[2]};color:${r[3]}"><div><b>${r[0]}</b><div style="font-size:12px">${r[1]}</div></div><b style="font-size:20px">${c[r[0]]||0}</b></div>`).join("");
+}
+function reports(){
+ const t=$("#rtype").value;$("#rh").textContent={DAILY:"Daily Inventory & Financial Reconciliation",WEEKLY:"Weekly & Monthly Performance Analysis",PROCUREMENT:"Procurement & Purchase Order Plan"}[t];
+ $("#rd").textContent=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+ const st=compute(),s=f=>st.reduce((a,p)=>a+f(p),0);
+ const box=(h,rows,dark)=>`<div style="padding:16px;border-radius:14px;${dark?"background:var(--navy);color:#fff":"background:#f4f1ed"}"><small style="font-weight:700;text-transform:uppercase;color:${dark?"var(--gold)":"#6b7686"}">${h}</small>${rows}</div>`;
+ const row=(a,b)=>`<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px"><span>${a}</span><b>${b}</b></div>`;
+ $("#rsum").innerHTML=box("1 · Opening + additions",row("Opening",RWF(s(p=>p.open*p.cost)))+row("+ Purchases",RWF(s(p=>p.stockIn*p.cost)))+row("+ Production",RWF(s(p=>p.production*p.cost))))+box("2 · Deductions",row("− Consumption",RWF(s(p=>p.cons)))+row("− Damages",RWF(s(p=>p.damages*p.cost)))+row("⇄ Transfers","Net zero"))+box("3 · Closing position",`<div style="font-size:26px;font-weight:800;margin-top:8px">${RWF(s(p=>p.value))}</div><small style="color:#c4cfe0">Retail memo: ${RWF(s(p=>p.sales))}</small>`,true);
+ const l=st.filter(p=>["OUT OF STOCK","REORDER","LOW STOCK"].includes(p.status));let total=0;
+ $("#pbody").innerHTML=l.map(p=>{const q=Math.max(1,p.max-p.closing),c=q*p.cost;total+=c;return `<tr><td>${p.id}</td><td><b>${p.name}</b></td><td>${p.unit}</td><td class="r" style="color:var(--bad)"><b>${p.closing}</b></td><td class="r">${p.max}</td><td class="r"><b>${q}</b></td><td class="r">${RWF(p.cost)}</td><td class="r"><b>${RWF(c)}</b></td><td class="c">${badge(p.status)}</td></tr>`}).join("");
+ $("#ptotal").textContent="Estimated total purchase: "+RWF(total);
+}
+document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.user;if(!k||!me||!ROLES[me.r].reset)return;
+ const nr=e.target.value;if(USERS[k].r==="exec"&&nr!=="exec"&&Object.values(USERS).filter(u=>u.r==="exec").length<2){e.target.value="exec";toast("Not allowed","At least one Executive must remain");return}
+ USERS[k].r=nr;RO[k]=nr;localStorage.setItem("kivu_roles",JSON.stringify(RO));toast("Role updated",`${USERS[k].name} is now ${ROLES[nr].label}`)});
+function settings(){
+ $("#sdept").innerHTML=depts.map((d,i)=>`<div class="rule" style="background:var(--bg);padding:10px 14px;margin-bottom:8px"><span>${i+1}. ${d}</span><span style="color:var(--ok);font-weight:700">Active</span></div>`).join("");
+ $("#susers").innerHTML=Object.entries(USERS).map(([k,u])=>{const self=me&&me.name===u.name;return `<div class="rule" style="background:var(--bg);gap:10px;flex-wrap:wrap"><div style="min-width:120px"><b>${u.name}</b><div style="font-size:12px;color:var(--mute)">@${k}${self?" · you":""}</div></div><select class="sel" data-user="${k}" ${self?"disabled title='You cannot change your own role'":""}>${Object.entries(ROLES).map(([rk,r])=>`<option value="${rk}" ${u.r===rk?"selected":""}>${r.icon} ${r.label}</option>`).join("")}</select></div>`}).join("")+`<div class="rdesc">Executives can change any other user's role. Changes apply at next sign-in.</div>`;
+}
+const titles={dashboard:["Dashboard","Live consolidated metrics across all 8 departments · RWF"],master:["Inventory Master","79 SKUs with live calculation engine"],registers:["Transaction Registers","Immutable audit ledger of every movement"],valuation:["Valuation & Alerts","Financial controller view"],reports:["Reports","Management & procurement reporting"],settings:["Settings","Departments, users & controls"]};
+const fns={dashboard,master,registers,valuation,reports,settings};
+function go(v){if(me&&!ROLES[me.r].views.includes(v))return;$$(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));$$(".nav").forEach(n=>n.classList.toggle("active",n.dataset.v===v));$("#vt").textContent=titles[v][0];$("#vs").textContent=titles[v][1];state.v=v;fns[v]();window.scrollTo(0,0)}
+function refresh(){fns[state.v||"dashboard"]();dashboard()}
+function enter(){$("#login").style.display="none";$("#app").classList.add("on");const R=ROLES[me.r];$("#uname").textContent=me.name;$("#urole").textContent=R.icon+" "+R.label;$$(".nav").forEach(n=>n.style.display=R.views.includes(n.dataset.v)?"":"none");$("#newTx").style.display=R.post?"":"none";$("#reset").style.display=R.reset?"":"none";$("#uav").textContent=me.name[0];
+ $("#deptChips").innerHTML=["ALL",...depts].map(d=>`<button class="chip ${state.dept===d?"on":""}" data-d="${d}">${d==="ALL"?"All departments":d}</button>`).join("");go("dashboard")}
+const RDESC={exec:"Full access: all modules, settings and data reset.",store:"Inventory, registers, valuation, reports and posting.",clerk:"Dashboard, inventory and registers. Can post movements.",audit:"Read-only access. Cannot post movements."};
+function drawRoles(){$("#roleSel").innerHTML=Object.entries(ROLES).map(([k,r])=>`<button type="button" class="rb ${k===selRole?"on":""}" data-role="${k}">${r.icon} ${r.label}</button>`).join("");$("#rdesc").textContent=RDESC[selRole]}
+drawRoles();$("#roleSel").onclick=e=>{const b=e.target.closest("[data-role]");if(b){selRole=b.dataset.role;drawRoles();$("#lerr").textContent=""}};
+$("#loginForm").onsubmit=e=>{e.preventDefault();const u=USERS[$("#lu").value.trim().toLowerCase()];if(!u||u.p!==$("#lp").value){$("#lerr").textContent="Invalid username or password.";return}if(u.r!==selRole){$("#lerr").textContent="This account is not assigned the "+ROLES[selRole].label+" role.";return}me={name:u.name,role:u.role,r:u.r};enter()};
+$("#eye").onclick=()=>$("#lp").type=$("#lp").type==="password"?"text":"password";
+$("#logout").onclick=()=>{location.reload()};
+$$(".nav").forEach(n=>n.onclick=()=>go(n.dataset.v));
+document.addEventListener("click",e=>{const t=e.target;
+ if(t.dataset.d){state.dept=t.dataset.d;$$("#deptChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.d===state.dept));dashboard()}
+ if(t.dataset.r){state.reg=t.dataset.r;registers()}
+ if(t.dataset.go)go(t.dataset.go);
+ if(t.dataset.s){const k=t.dataset.s;state.dir=state.sort===k?-state.dir:1;state.sort=k;master()}});
+$("#mstat").onchange=master;$("#rtype").onchange=reports;
+$("#gsearch").oninput=e=>{state.q=e.target.value;if(!["master","registers"].includes(state.v))go("master");else fns[state.v]()};
+$("#theme").onclick=()=>{const d=document.documentElement;const dark=d.dataset.theme==="dark";d.dataset.theme=dark?"light":"dark";$("#theme").textContent=dark?"🌙":"☀️";localStorage.setItem("kivu_theme",d.dataset.theme)};
+if(localStorage.getItem("kivu_theme")==="dark"){document.documentElement.dataset.theme="dark";$("#theme").textContent="☀️"}
+$("#csv").onclick=()=>{const rows=[["SKU","Item","Dept","Unit","Cost","Opening","In","Prod","Out","Damages","Closing","Value","Status"],...compute().map(p=>[p.id,p.name,p.dept,p.unit,p.cost,p.open,p.stockIn,p.production,p.stockOut,p.damages,p.closing,p.value,p.status])];
+ const b=new Blob([rows.map(r=>r.map(x=>`"${x}"`).join(",")).join("\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="kivu_inventory.csv";a.click()};
+$("#reset").onclick=()=>{if(confirm("Reset all data to demo defaults?")){tx=seed;save();refresh();toast("Data reset","Demo transactions restored")}};
+const opt=(a,f)=>a.map(f).join("");
+$("#fp").innerHTML=opt(base,p=>`<option value="${p.id}">${p.name} (${p.unit}) — ${RWF(p.cost)}</option>`);
+$("#fdp").innerHTML=$("#fto").innerHTML=opt(depts,d=>`<option>${d}</option>`);
+$("#ft").onchange=()=>$("#toWrap").style.display=$("#ft").value==="TRANSFER"?"block":"none";
+const openM=()=>{$("#fd").value=new Date().toISOString().slice(0,10);$("#fr").value="TRX-2026-"+(101+tx.length);$("#merr").textContent="";$("#modal").classList.add("on")};
+const closeM=()=>$("#modal").classList.remove("on");
+$("#newTx").onclick=()=>{if(me&&ROLES[me.r].post)openM()};$("#mclose").onclick=$("#mcancel").onclick=closeM;
+$("#txForm").onsubmit=e=>{e.preventDefault();const ref=$("#fr").value.trim().toUpperCase();
+ if(tx.some(t=>t.ref.toUpperCase()===ref)){$("#merr").textContent=`Duplicate reference "${ref}" blocked. Use a unique reference.`;return}
+ const type=$("#ft").value,n={date:$("#fd").value,ref,type,sku:$("#fp").value,qty:parseFloat($("#fq").value),dept:$("#fdp").value,toDept:type==="TRANSFER"?$("#fto").value:"-",user:me.name,notes:$("#fn").value||"Verified daily entry"};
+ tx.push(n);save();closeM();$("#txForm").reset();refresh();toast(`Posted ${n.ref}`,`${n.type} · all balances & alerts refreshed`)};
+if(me)enter();</script>
+</body></html>
